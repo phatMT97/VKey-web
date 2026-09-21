@@ -102,24 +102,33 @@ Popup hiển thị **Đã kết nối VKey** khi native host hoạt động. N�
 
 Engine C++20 có sẵn đáp ứng các chức năng gõ thông thường. Engine Rust cho kiểm tra chính tả nâng cao là tùy chọn và mặc định tắt.
 
-### Luôn giữ một từ riêng
+### Luôn giữ một từ riêng (Từ điển cá nhân)
 
-Khi bật **Kiểm tra chính tả nâng cao** lần đầu, VKey tạo file
-`user_dictionary.txt` cạnh `config.toml`. Nếu thư mục cài đặt không ghi được,
-file nằm trong `%APPDATA%\\VKey`.
+Khi bật **Kiểm tra chính tả nâng cao**, engine chính tả có thể tự động sửa một số từ lạ, từ lóng hoặc từ ít gặp mà nó coi là gõ nhầm (ví dụ: `soaf` tự sửa thành `sào`, `khuwm` tự sửa thành `khum`). Bạn có thể thêm các từ này vào **Từ điển cá nhân** để bảo vệ chúng không bị tự động sửa.
 
-1. Hãy báo lỗi tự sửa tại [GitHub Issues](https://github.com/phatMT97/VKey/issues)
-   trước.
-2. Mở `user_dictionary.txt` bằng trình soạn thảo văn bản và thêm mỗi từ cần
-   giữ vào một dòng, ví dụ `alo`.
-3. Lưu file ở dạng UTF-8.
-4. Chọn lại **Kiểm tra chính tả nâng cao** để nạp lại; có thể chuyển Nâng cao
-   → Cơ bản → Nâng cao. Hook và TSF sẽ dùng cùng danh sách.
+#### Cách 1: Sử dụng giao diện trực quan (Khuyên dùng)
 
-File không tồn tại sẽ được tạo sẵn. File trống hoặc chỉ có dòng bắt đầu bằng
-`#` là hợp lệ và xóa danh sách bảo vệ. Nếu file có lỗi UTF-8, dòng không hợp lệ,
-quá lớn hoặc tạm thời không đọc được, VKey giữ bản hợp lệ gần nhất. Danh sách
-này chỉ được lưu và đọc trên máy, không được gửi đi.
+1. Nhấp chuột phải vào biểu tượng VKey ở khay hệ thống (System Tray) và chọn **Từ điển & Loại trừ chính tả** (hoặc mở từ cửa sổ Cài đặt).
+2. Chọn tab **Từ điển cá nhân**:
+   - **Thêm từ:** Nhập từ cần giữ nguyên vào ô văn bản (ví dụ `soà`, `khưm`, `alo`, tên riêng, thuật ngữ...), sau đó nhấn nút **Thêm** (hoặc nhấn phím `Enter`).
+   - **Sửa / Xóa:** Nhấp chọn từ trong danh sách để chỉnh sửa hoặc nhấn **Xóa** để bỏ từ đó khỏi danh sách bảo vệ.
+   - **Nạp / Xuất file:** Nhấn **Nạp từ file...** để nhập hàng loạt từ file văn bản `.txt` hoặc **Xuất ra file...** để sao lưu từ điển của bạn.
+3. Nhấn **Lưu & Áp dụng**. VKey sẽ lưu dữ liệu và đồng bộ tức thì cho cả Hook Engine lẫn TSF mà không cần khởi động lại.
+
+#### Cách 2: Chỉnh sửa thủ công file `user_dictionary.txt`
+
+File `user_dictionary.txt` nằm cùng thư mục với `config.toml` (thường là thư mục cài đặt VKey). Nếu thư mục đó không có quyền ghi, hãy đặt file trong `%APPDATA%\\VKey`. File **không được tạo tự động** — bạn phải tự tạo bằng tay hoặc dùng giao diện **Từ điển cá nhân** ở Cách 1 để VKey tạo và quản lý giúp bạn.
+
+1. Hãy báo lỗi tự sửa tại [GitHub Issues](https://github.com/phatMT97/VKey/issues) trước khi thêm từ.
+2. Mở `user_dictionary.txt` bằng Notepad hoặc trình soạn thảo văn bản.
+3. Thêm mỗi từ cần giữ vào một dòng riêng biệt (ví dụ `alo`, `khưm`, `soà`).
+4. Lưu file ở dạng mã hóa **UTF-8**.
+5. Nhấn chuột phải vào Tray icon chọn **Từ điển & Loại trừ chính tả** → **Nạp lại** → **Lưu & Áp dụng** (hoặc chuyển chế độ Nâng cao → Cơ bản → Nâng cao) để nạp lại từ điển.
+
+> 💡 **Lưu ý định dạng file:**
+> - Các dòng trống và dòng bắt đầu bằng ký tự `#` được tính là dòng chú thích và được bỏ qua (lưu ý: không dùng dấu `;` vì engine Rust chỉ nhận diện dấu `#` làm chú thích).
+> - File trống hoặc chỉ có comment là hợp lệ và sẽ xóa danh sách bảo vệ.
+> - Nếu file có lỗi mã hóa UTF-8, dòng không hợp lệ hoặc file bị lỗi, VKey sẽ tự động giữ lại danh sách hợp lệ gần nhất để tránh gián đoạn trải nghiệm gõ. Danh sách từ điển chỉ được lưu trữ và xử lý hoàn toàn cục bộ trên máy tính của bạn.
 
 ## <span id="hotkeys">Quản lý phím tắt</span>
 
