@@ -113,7 +113,7 @@ Khi bật **Kiểm tra chính tả nâng cao**, engine chính tả có thể t�
    - **Thêm từ:** Nhập từ cần giữ nguyên vào ô văn bản (ví dụ `soà`, `khưm`, `alo`, tên riêng, thuật ngữ...), sau đó nhấn nút **Thêm** (hoặc nhấn phím `Enter`).
    - **Sửa / Xóa:** Nhấp chọn từ trong danh sách để chỉnh sửa hoặc nhấn **Xóa** để bỏ từ đó khỏi danh sách bảo vệ.
    - **Nạp / Xuất file:** Nhấn **Nạp từ file...** để nhập hàng loạt từ file văn bản `.txt` hoặc **Xuất ra file...** để sao lưu từ điển của bạn.
-3. Nhấn **Lưu & Áp dụng**. VKey sẽ lưu dữ liệu và đồng bộ tức thì cho cả Hook Engine lẫn TSF mà không cần khởi động lại.
+   Mỗi thay đổi (Thêm, Sửa, Xóa, Nạp file, bật/tắt Kiểm tra chính tả nâng cao) được **áp dụng ngay lập tức** — không cần nhấn thêm nút "Lưu". VKey đồng bộ tức thì cho cả Hook Engine lẫn TSF mà không cần khởi động lại.
 
 #### Cách 2: Chỉnh sửa thủ công file `user_dictionary.txt`
 

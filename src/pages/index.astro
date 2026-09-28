@@ -15,6 +15,7 @@ import {
   RefreshCcw,
   Settings2,
   ShieldCheck,
+  CirclePlay,
   Sparkles,
   Sun,
   Terminal,
@@ -280,6 +281,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
       <nav class="nav" aria-label="Điều hướng chính">
         <a href="#changelog">Bản phát hành</a>
         <a href="#features">Tính năng</a>
+        <a href="#demo">Demo</a>
         <a href="#install">Cài đặt</a>
         <a href="#faq">Câu hỏi</a>
         <a href={guideUrl}>Hướng dẫn</a>
@@ -395,7 +397,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
           <article class="feature-card">
             <Cpu size={24} />
             <h3>Engine C++20 và Rust tùy chọn</h3>
-            <p>Engine C++20 được tích hợp sẵn. Engine Rust cho kiểm tra chính tả nâng cao là tùy chọn và mặc định tắt.</p>
+            <p>Engine C++20 được tích hợp sẵn. Engine Rust cho kiểm tra chính tả nâng cao là tùy chọn và mặc định tắt. <a href="#demo" class="demo-badge">�� Xem demo</a></p>
           </article>
           <article class="feature-card">
             <Keyboard size={24} />
@@ -438,6 +440,29 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
             Cách cài extension <ChevronRight size={17} />
           </a>
         </aside>
+
+        <div class="demo-showcase" id="demo">
+          <div class="demo-showcase-text">
+            <p class="demo-showcase-label"><CirclePlay size={22} /> Demo</p>
+            <h3>Tự sửa lỗi gõ</h3>
+            <p>Engine Rust phát hiện đảo ký tự, gõ nhanh và từ tiếng Anh — không cần gõ lại từ đầu.</p>
+            <ul class="demo-examples">
+              <li><code>hcaof</code> → <strong>chào</strong></li>
+              <li><code>xywr</code> → <strong>xử</strong></li>
+              <li><code>asus</code> → nhận diện đúng, không cần <code>assus</code></li>
+            </ul>
+          </div>
+          <video
+            src="/videos/DemoTypo.mp4"
+            controls
+            preload="metadata"
+            playsinline
+            aria-label="Demo tính năng tự sửa lỗi gõ của VKey"
+            class="demo-video"
+          >
+            Trình duyệt không hỗ trợ video.
+          </video>
+        </div>
       </section>
 
       <section id="install" class="section-shell install-section">

@@ -124,7 +124,7 @@ summary:focus-visible {
   backdrop-filter: blur(18px);
 }
 
-.site-header > * {
+.site-header>* {
   min-width: 0;
 }
 
@@ -254,7 +254,7 @@ main section[id] {
 
 .hero-copy,
 .hero-visual,
-.release-card > *,
+.release-card>*,
 .feature-card,
 .install-card,
 .faq-grid details {
@@ -367,7 +367,7 @@ h1 {
   box-shadow: var(--shadow-soft);
 }
 
-.command-card > svg,
+.command-card>svg,
 .copy-button,
 .settings-list svg,
 .trust-row svg {
@@ -657,11 +657,11 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-.changelog-content > *:first-child {
+.changelog-content>*:first-child {
   margin-top: 0;
 }
 
-.changelog-content > *:last-child {
+.changelog-content>*:last-child {
   margin-bottom: 0;
 }
 
@@ -1067,7 +1067,7 @@ h1 {
   min-width: 0;
 }
 
-.guide-callout-copy > svg {
+.guide-callout-copy>svg {
   flex: 0 0 auto;
   color: var(--accent-text);
 }
@@ -1148,6 +1148,7 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -1212,6 +1213,7 @@ h1 {
 }
 
 @media (max-width: 620px) {
+
   .site-header,
   .section-shell,
   .site-footer {
@@ -1358,6 +1360,7 @@ h1 {
 }
 
 @media (max-width: 380px) {
+
   .site-header,
   .section-shell,
   .site-footer {
@@ -1403,5 +1406,205 @@ h1 {
 
   .section-heading h2 {
     font-size: 1.9rem;
+  }
+}
+
+
+/* ── Demo Showcase (inline in #features) ───────────────── */
+.demo-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(420px, 1.45fr);
+  gap: 2.5rem;
+  align-items: center;
+
+  margin-top: 2rem;
+  padding: 2rem;
+
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.demo-showcase-text {
+  min-width: 0;
+}
+
+/* Match guide-callout eyebrow style */
+.demo-showcase-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  margin: 0 0 12px;
+
+  color: var(--heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.demo-showcase-label svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+
+  color: var(--accent-text);
+  stroke-width: 2.25;
+}
+
+.demo-showcase-text h3 {
+  margin: 0 0 8px;
+
+  color: var(--heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.demo-showcase-text>p:not(.demo-showcase-label) {
+  margin: 0;
+
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.demo-showcase-text h3 {
+  margin: 0 0 0.55rem;
+
+  font-size: 1.15rem;
+  line-height: 1.35;
+  font-weight: 700;
+
+  color: var(--heading);
+}
+
+.demo-showcase-text>p:not(.demo-showcase-label) {
+  margin: 0;
+
+  font-size: 0.92rem;
+  line-height: 1.65;
+
+  color: var(--text-secondary);
+}
+
+.demo-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  margin: 1rem 0 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.demo-examples li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  min-height: 30px;
+  padding: 0.35rem 0.65rem;
+
+  font-size: 0.86rem;
+  line-height: 1.4;
+
+  color: var(--text-secondary);
+
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+}
+
+.demo-examples code {
+  padding: 0;
+
+  font-family:
+    "SFMono-Regular",
+    Consolas,
+    "Liberation Mono",
+    monospace;
+  font-size: 0.82rem;
+
+  color: var(--accent);
+  background: transparent;
+}
+
+.demo-examples strong {
+  font-weight: 600;
+  color: var(--heading);
+}
+
+/* Constrain video height so it doesn't dominate the card */
+.demo-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+
+  background: #090c12;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.demo-video:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent), 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  padding: 1px 10px;
+  margin-left: 6px;
+  white-space: nowrap;
+  text-decoration: none;
+  vertical-align: middle;
+  transition: background 0.18s, color 0.18s;
+}
+
+.demo-badge:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .demo-showcase {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .demo-video {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .demo-showcase {
+    padding: 1.25rem;
+    border-radius: 14px;
+  }
+
+  .demo-showcase-text h3 {
+    font-size: 1.05rem;
+  }
+
+  .demo-showcase-text>p:not(.demo-showcase-label) {
+    font-size: 0.88rem;
+  }
+
+  .demo-examples li {
+    font-size: 0.82rem;
   }
 }
