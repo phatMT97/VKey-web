@@ -1578,6 +1578,15 @@ h1 {
   color: #fff;
 }
 
+.demo-badge svg {
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.demo-badge:hover svg {
+  color: #fff;
+}
+
 @media (max-width: 860px) {
   .demo-showcase {
     grid-template-columns: 1fr;
