@@ -551,6 +551,18 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
           </details>
 
           <details>
+            <summary>Có ESET và không gõ được tiếng Việt trên Edge/Chrome, tôi nên làm gì?</summary>
+            <div class="faq-body">
+              <ul>
+                <li><strong>Kiểm tra tiện ích:</strong> Mở <code>edge://extensions</code>, <code>chrome://extensions</code> hoặc <code>about:addons</code> trên Firefox và tìm tiện ích ESET. Dù không thấy, hãy kiểm tra <strong>Browser protection / Safe Banking &amp; Browsing</strong> trong ứng dụng ESET.</li>
+                <li><strong>Thêm ngoại lệ:</strong> Trong ESET, mở <strong>Advanced setup (F5) → Protections → Browser protection → Browser protection allowlist → Edit → Add</strong>. Chọn đúng đường dẫn <code>VKey.exe</code> hoặc <code>VKeyClassic.exe</code> đang chạy; nếu dùng TSF, thêm cả <code>VKeyTSF.dll</code>. Chỉ thêm DLL chưa đủ cho Hook mặc định.</li>
+                <li><strong>Áp dụng:</strong> Lưu thiết lập, thoát hoàn toàn trình duyệt rồi mở lại. Có thể giữ <strong>Secure all browsers</strong> bật sau khi thêm ngoại lệ.</li>
+                <li><a href={`${guideUrl}#eset-browser`}>Xem hướng dẫn ESET chi tiết và cách xử lý nếu vẫn lỗi</a>.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details>
             <summary>VKey có mấy phiên bản? Khác nhau như thế nào?</summary>
             <div class="faq-body">
               <ul>
