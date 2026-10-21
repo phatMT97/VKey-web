@@ -24,19 +24,7 @@ import {
 } from 'lucide-astro';
 import '../styles/global.css';
 
-type ReleaseAsset = {
-  name: string;
-  browser_download_url: string;
-};
-
-type GitHubRelease = {
-  tag_name: string;
-  name: string | null;
-  body: string | null;
-  html_url: string;
-  published_at: string;
-  assets: ReleaseAsset[];
-};
+import { getLatestRelease, getDownloadUrl, formatReleaseDate, renderReleaseMarkdown } from '../lib/releases.mjs';
 
 const githubOwner = import.meta.env.PUBLIC_GITHUB_OWNER ?? 'phatMT97';
 const githubRepo = import.meta.env.PUBLIC_GITHUB_REPO ?? 'VKey';
@@ -49,199 +37,10 @@ const guideUrl = '/guide';
 const autostartGuideUrl = `https://github.com/${githubOwner}/${githubRepo}/blob/master/docs/uninstall-autostart.md`;
 const antivirusGuideUrl = `https://github.com/${githubOwner}/${githubRepo}/blob/master/docs/ANTIVIRUS.md`;
 
-async function getLatestRelease(): Promise<GitHubRelease | null> {
-  try {
-    const headers: Record<string, string> = {
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    };
-
-    if (githubToken) {
-      headers.Authorization = `Bearer ${githubToken}`;
-    }
-
-    const response = await fetch(`https://api.github.com/repos/${githubOwner}/${githubRepo}/releases/latest`, {
-      headers,
-    });
-
-    if (!response.ok) {
-      console.warn(`GitHub Releases API returned ${response.status} ${response.statusText} for ${githubOwner}/${githubRepo}.`);
-      return null;
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.warn(`Could not fetch the latest GitHub release for ${githubOwner}/${githubRepo}.`, error);
-    return null;
-  }
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function escapeAttribute(value: string): string {
-  return escapeHtml(value).replaceAll('`', '&#96;');
-}
-
-function isSafeUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
-
-function renderInlineMarkdown(value: string): string {
-  let html = escapeHtml(value.replaceAll('—', ' - ').replaceAll('–', '-'));
-
-  html = html.replace(/\[!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)\]\((https?:\/\/[^\s)]+)\)/g, (_match, alt: string, imageUrl: string, linkUrl: string) => {
-    if (!isSafeUrl(imageUrl) || !isSafeUrl(linkUrl)) return '';
-    return `<a href="${escapeAttribute(linkUrl)}" target="_blank" rel="noreferrer"><img src="${escapeAttribute(imageUrl)}" alt="${escapeAttribute(alt)}" loading="lazy" /></a>`;
-  });
-  html = html.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (_match, alt: string, imageUrl: string) => {
-    if (!isSafeUrl(imageUrl)) return '';
-    return `<img src="${escapeAttribute(imageUrl)}" alt="${escapeAttribute(alt)}" loading="lazy" />`;
-  });
-  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_match, label: string, linkUrl: string) => {
-    if (!isSafeUrl(linkUrl)) return label;
-    return `<a href="${escapeAttribute(linkUrl)}" target="_blank" rel="noreferrer">${label}</a>`;
-  });
-  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-
-  return html;
-}
-
-function renderReleaseMarkdown(markdown: string): string {
-  // Strip leading h1/h2 title if it duplicates the release card header
-  const cleanMarkdown = markdown.trim().replace(/^#{1,2}\s+[^\n]+\n*/, '');
-  const lines = cleanMarkdown.replace(/\r\n/g, '\n').split('\n');
-  const output: string[] = [];
-  const paragraph: string[] = [];
-  const codeLines: string[] = [];
-  let listType: 'ul' | 'ol' | null = null;
-  let inCodeBlock = false;
-  let codeLanguage = '';
-
-  const closeParagraph = () => {
-    if (paragraph.length === 0) return;
-    output.push(`<p>${renderInlineMarkdown(paragraph.join(' '))}</p>`);
-    paragraph.length = 0;
-  };
-
-  const closeList = () => {
-    if (!listType) return;
-    output.push(`</${listType}>`);
-    listType = null;
-  };
-
-  const closeCodeBlock = () => {
-    const languageClass = codeLanguage ? ` class="language-${escapeAttribute(codeLanguage)}"` : '';
-    output.push(`<pre><code${languageClass}>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
-    codeLines.length = 0;
-    codeLanguage = '';
-    inCodeBlock = false;
-  };
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    const fence = line.match(/^```\s*([\w-]*)\s*$/);
-
-    if (fence) {
-      if (inCodeBlock) {
-        closeCodeBlock();
-      } else {
-        closeParagraph();
-        closeList();
-        inCodeBlock = true;
-        codeLanguage = fence[1] ?? '';
-      }
-      continue;
-    }
-
-    if (inCodeBlock) {
-      codeLines.push(rawLine);
-      continue;
-    }
-
-    if (!line) {
-      closeParagraph();
-      closeList();
-      continue;
-    }
-
-    const heading = line.match(/^(#{1,6})\s+(.+)$/);
-    if (heading) {
-      closeParagraph();
-      closeList();
-      const level = Math.min(heading[1].length + 2, 6);
-      output.push(`<h${level}>${renderInlineMarkdown(heading[2])}</h${level}>`);
-      continue;
-    }
-
-    if (/^---+$/.test(line)) {
-      closeParagraph();
-      closeList();
-      output.push('<hr />');
-      continue;
-    }
-
-    const unordered = line.match(/^[-*+]\s+(.+)$/);
-    if (unordered) {
-      closeParagraph();
-      if (listType !== 'ul') {
-        closeList();
-        output.push('<ul>');
-        listType = 'ul';
-      }
-      output.push(`<li>${renderInlineMarkdown(unordered[1])}</li>`);
-      continue;
-    }
-
-    const ordered = line.match(/^\d+\.\s+(.+)$/);
-    if (ordered) {
-      closeParagraph();
-      if (listType !== 'ol') {
-        closeList();
-        output.push('<ol>');
-        listType = 'ol';
-      }
-      output.push(`<li>${renderInlineMarkdown(ordered[1])}</li>`);
-      continue;
-    }
-
-    const quote = line.match(/^>\s+(.+)$/);
-    if (quote) {
-      closeParagraph();
-      closeList();
-      output.push(`<blockquote>${renderInlineMarkdown(quote[1])}</blockquote>`);
-      continue;
-    }
-
-    closeList();
-    paragraph.push(line);
-  }
-
-  if (inCodeBlock) closeCodeBlock();
-  closeParagraph();
-  closeList();
-  return output.join('\n');
-}
-
-const latestRelease = await getLatestRelease();
-const preferredAsset = latestRelease?.assets.find((asset) => /\.(exe|msi|msix|zip)$/i.test(asset.name));
-const downloadUrl = preferredAsset?.browser_download_url ?? latestRelease?.html_url ?? `${releasesUrl}/latest`;
+const latestRelease = await getLatestRelease(githubOwner, githubRepo, { token: githubToken });
+const downloadUrl = latestRelease ? getDownloadUrl(latestRelease) : `${releasesUrl}/latest`;
 const releaseTitle = latestRelease?.name || latestRelease?.tag_name || 'Phiên bản mới nhất';
-const releaseDate = latestRelease
-  ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date(latestRelease.published_at))
-  : null;
+const releaseDate = latestRelease ? formatReleaseDate(latestRelease.published_at) : null;
 const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latestRelease.body) : '';
 ---
 
@@ -292,7 +91,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
           <Moon class="theme-icon theme-icon-moon" size={19} aria-hidden="true" />
           <Sun class="theme-icon theme-icon-sun" size={19} aria-hidden="true" />
         </button>
-        <a class="header-cta" href={downloadUrl}>Tải xuống</a>
+        <a class="header-cta" href={downloadUrl} data-release-download>Tải xuống</a>
       </div>
     </header>
 
@@ -306,7 +105,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
           </p>
 
           <div class="cta-row" aria-label="Download options">
-            <a class="button button-primary" href={downloadUrl}>
+            <a class="button button-primary" href={downloadUrl} data-release-download>
               <Download size={20} /> Tải bản mới nhất
             </a>
             <a class="button button-secondary" href="#install">
@@ -369,22 +168,16 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
           <h2>Thay đổi mới nhất</h2>
         </div>
 
-        <article class="release-card">
+        <article class="release-card" data-release-owner={githubOwner} data-release-repo={githubRepo}>
           <div>
-            <p class="release-meta">{releaseDate ?? 'Chưa lấy được release'}</p>
-            <h3>{releaseTitle}</h3>
+            <p class="release-meta" data-release-date>{releaseDate ?? 'Chưa lấy được release'}</p>
+            <h3 data-release-title>{releaseTitle}</h3>
           </div>
-          <a class="release-link" href={latestRelease?.html_url ?? releasesUrl} target="_blank" rel="noreferrer">
+          <a data-release-link class="release-link" href={latestRelease?.html_url ?? releasesUrl} target="_blank" rel="noreferrer">
             Xem trên GitHub <Github size={18} />
           </a>
 
-          {
-            changelogHtml ? (
-              <div class="changelog-content" set:html={changelogHtml}></div>
-            ) : (
-              <p class="empty-note">Chưa có nội dung changelog công khai. Khi GitHub Release có mô tả, phần này sẽ hiển thị tại đây.</p>
-            )
-          }
+          <div class="changelog-content" data-release-body set:html={changelogHtml || '<p class="empty-note">Chưa có nội dung changelog công khai. Xem bản phát hành trên GitHub.</p>'}></div>
         </article>
       </section>
 
@@ -488,7 +281,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
               </li>
             </ul>
             <div class="install-actions">
-              <a href={downloadUrl}>Tải bản Tiêu chuẩn mới nhất <ChevronRight size={16} /></a>
+              <a href={downloadUrl} data-release-download>Tải bản Tiêu chuẩn mới nhất <ChevronRight size={16} /></a>
               <a class="secondary" href={releasesUrl} target="_blank" rel="noreferrer">Xem tất cả bản tải (Classic...) <ChevronRight size={16} /></a>
             </div>
           </article>
@@ -576,7 +369,9 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
             <summary>SignPath Foundation áp dụng cho những tệp nào?</summary>
             <div class="faq-body">
               <ul>
-                <li><strong>Phạm vi ký:</strong> Chỉ gồm <code>VKeyClassic.exe</code>, <code>VKeyTSF.dll</code> và <code>VKeyWatchdog.exe</code> được build từ mã nguồn GPL-3.0 công khai.</li>
+                <li><strong>Hiện trạng v4.3:</strong> Cả Sciter và Classic đều chưa ký Authenticode; Windows hoặc antivirus có thể cảnh báo và cần cập nhật thủ công.</li>
+                <li><strong>Đang chờ phê duyệt lại:</strong> Phương án chỉ ký Classic chưa được SignPath chấp thuận lại.</li>
+                <li><strong>Phạm vi đề xuất:</strong> Chỉ gồm <code>VKeyClassic.exe</code>, <code>VKeyTSF.dll</code> và <code>VKeyWatchdog.exe</code> được build từ mã nguồn GPL-3.0 công khai.</li>
                 <li><strong>Cấu hình riêng:</strong> Artifact Classic được build với Rust engine bị compile-out hoàn toàn và không chứa hoặc nạp Sciter.</li>
                 <li><strong>Ngoài phạm vi:</strong> VKeyApp, installer dùng Sciter, Rust engine và thành phần proprietary không được gửi Foundation ký. <code>VKeyBrowserHost.exe</code> là mã nguồn mở GPL-3.0 nhưng không nằm trong request ba tệp hiện tại.</li>
               </ul>
@@ -667,6 +462,30 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
     </footer>
 
     <script>
+      import { getLatestRelease, getDownloadUrl, formatReleaseDate, renderReleaseMarkdown } from '../lib/releases.mjs';
+
+      const releaseCard = document.querySelector<HTMLElement>('[data-release-owner]');
+      const refreshRelease = async () => {
+        if (!releaseCard) return;
+        const owner = releaseCard?.dataset.releaseOwner;
+        const repo = releaseCard?.dataset.releaseRepo;
+        if (!owner || !repo) return;
+        const release = await getLatestRelease(owner, repo);
+        if (!release) return;
+        const title = releaseCard.querySelector('[data-release-title]');
+        const date = releaseCard.querySelector('[data-release-date]');
+        const link = releaseCard.querySelector<HTMLAnchorElement>('[data-release-link]');
+        const body = releaseCard.querySelector('[data-release-body]');
+        if (title) title.textContent = release.name || release.tag_name;
+        if (date) date.textContent = formatReleaseDate(release.published_at);
+        if (link) link.href = release.html_url;
+        if (body) body.innerHTML = renderReleaseMarkdown(release.body || 'Chưa có mô tả. Xem bản phát hành trên GitHub.');
+        document.querySelectorAll<HTMLAnchorElement>('[data-release-download]').forEach((anchor) => {
+          anchor.href = getDownloadUrl(release);
+        });
+      };
+      void refreshRelease();
+
       const root = document.documentElement;
       const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
       const themeColor = document.querySelector<HTMLMetaElement>('#theme-color');
