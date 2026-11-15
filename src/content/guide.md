@@ -212,6 +212,19 @@ Sau khi cập nhật hoặc di chuyển thư mục VKey, hãy tắt rồi bật 
 
 Watchdog là tùy chọn riêng, mặc định tắt. Khi được bật, chương trình giám sát có thể khởi động lại VKey sau khi ứng dụng ngừng phản hồi hoặc thoát bất thường. Thoát VKey theo cách thông thường sẽ không kích hoạt khởi động lại.
 
+### Trì hoãn khởi động (Startup delay)
+
+Khi Windows vừa khởi động vào Desktop, nhiều ứng dụng chạy nền (Discord, Steam, phần mềm diệt virus, công cụ gõ tắt bên thứ ba như Jitbit AutoText, PhraseExpress...) cũng đồng loạt khởi động. Nếu VKey khởi động quá sớm, một số phần mềm mở sau có thể cài hook đè lên trên VKey và gây xung đột hoặc sai lệch phím.
+
+Trong tab **Hệ thống** → dưới mục **Khởi động cùng Windows**, bạn có thể tùy chỉnh **Trì hoãn khởi động** từ `0` đến `60` giây (khuyến nghị `3` đến `5` giây). Khi bật, VKey sẽ đợi đúng số giây này để các phần mềm khác mở xong xuôi rồi mới nạp hook, đảm bảo VKey luôn nhận phím trước tiên.
+
+### Khởi động lại nhanh từ khay hệ thống (Restart VKey)
+
+Khi gặp các tình huống phím bị can thiệp bởi ứng dụng khác (game có anticheat, phần mềm gõ tắt ngoài cài hook đè, hoặc sau khi kết nối Remote Desktop), bạn không cần thoát và mở lại thủ công:
+
+- Nhấp chuột phải vào icon VKey ở khay hệ thống (traybar) → chọn **Khởi động lại** (Restart).
+- VKey sẽ khởi chạy lại ngay lập tức và tự động lấy lại quyền ưu tiên cao nhất ở đầu chuỗi hook bàn phím của Windows.
+
 ## <span id="troubleshooting">Xử lý sự cố và bảo mật</span>
 
 ### VKey không đặt dấu trong một ứng dụng
@@ -262,7 +275,7 @@ Tham khảo tài liệu ESET: [Browser protection allowlist](https://help.eset.c
 
 ### Windows hoặc phần mềm diệt virus cảnh báo
 
-Chỉ tải VKey từ GitHub Releases chính thức. Trước khi tạo ngoại lệ, hãy xác minh bản tải theo [hướng dẫn antivirus và Sigstore](https://github.com/phatMT97/VKey/blob/master/docs/ANTIVIRUS.md). Trạng thái ký số có thể khác theo từng phiên bản.
+Chỉ tải VKey từ GitHub Releases chính thức. Trước khi tạo ngoại lệ, hãy xác minh bản tải theo [hướng dẫn antivirus và Sigstore](https://github.com/phatMT97/VKey/blob/Main/docs/ANTIVIRUS.md). Trạng thái ký số có thể khác theo từng phiên bản.
 
 ### Debug Log
 

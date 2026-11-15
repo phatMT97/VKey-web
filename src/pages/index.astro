@@ -13,6 +13,7 @@ import {
   Layers,
   Moon,
   RefreshCcw,
+  RotateCw,
   Settings2,
   ShieldCheck,
   CirclePlay,
@@ -218,6 +219,11 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
             <h3>Xử lý cục bộ</h3>
             <p>VKey không thu thập, lưu trữ hoặc gửi phím gõ. Mã nguồn được công khai để người dùng kiểm tra.</p>
           </article>
+          <article class="feature-card">
+            <RotateCw size={24} />
+            <h3>Khởi động lại & Trì hoãn</h3>
+            <p>1-click khởi động lại từ khay hệ thống để lấy lại quyền ưu tiên hook bàn phím. Tùy chỉnh độ trễ khởi động cùng Windows (0–60s) tránh xung đột phím.</p>
+          </article>
         </div>
 
         <aside class="guide-callout" aria-label="VKey Browser thử nghiệm">
@@ -277,7 +283,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
               </li>
               <li>
                 <CheckCircle2 size={16} />
-                <span><strong>Bản Classic:</strong> Giao diện Win32 native, không nạp engine Rust. SignPath Foundation chỉ ký các tệp VKeyClassic.exe, VKeyTSF.dll và VKeyWatchdog.exe trong artifact Classic riêng.</span>
+                <span><strong>Bản Classic:</strong> Giao diện Win32 native, không nạp engine Rust. Bản phát hành hiện tại chưa ký Authenticode; phương án ký riêng Classic đang chờ SignPath phê duyệt lại.</span>
               </li>
             </ul>
             <div class="install-actions">
@@ -369,7 +375,8 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
             <summary>SignPath Foundation áp dụng cho những tệp nào?</summary>
             <div class="faq-body">
               <ul>
-                <li><strong>Hiện trạng v4.3:</strong> Cả Sciter và Classic đều chưa ký Authenticode; Windows hoặc antivirus có thể cảnh báo và cần cập nhật thủ công.</li>
+                <li><strong>Hiện trạng v4.3:</strong> Cả Sciter và Classic đều chưa ký Authenticode; Windows hoặc antivirus có thể cảnh báo. SignPath không chấp thuận ký bản Sciter vì sử dụng thành phần mã nguồn đóng.</li>
+                <li><strong>Cập nhật từ v4.3.1:</strong> Cả hai phiên bản dùng chữ ký gói của dự án để cập nhật tự động. Từ v4.2 hoặc v4.3.0 cần cài thủ công một lần; chữ ký gói không thay thế Authenticode hay gỡ cảnh báo SmartScreen.</li>
                 <li><strong>Đang chờ phê duyệt lại:</strong> Phương án chỉ ký Classic chưa được SignPath chấp thuận lại.</li>
                 <li><strong>Phạm vi đề xuất:</strong> Chỉ gồm <code>VKeyClassic.exe</code>, <code>VKeyTSF.dll</code> và <code>VKeyWatchdog.exe</code> được build từ mã nguồn GPL-3.0 công khai.</li>
                 <li><strong>Cấu hình riêng:</strong> Artifact Classic được build với Rust engine bị compile-out hoàn toàn và không chứa hoặc nạp Sciter.</li>
