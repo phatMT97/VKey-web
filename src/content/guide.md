@@ -225,6 +225,19 @@ Khi gặp các tình huống phím bị can thiệp bởi ứng dụng khác (ga
 - Nhấp chuột phải vào icon VKey ở khay hệ thống (traybar) → chọn **Khởi động lại** (Restart).
 - VKey sẽ khởi chạy lại ngay lập tức và tự động lấy lại quyền ưu tiên cao nhất ở đầu chuỗi hook bàn phím của Windows.
 
+## <span id="ui-colors">Icon và màu giao diện</span>
+
+Mở **Hệ thống** → **Icon & màu giao diện** → **Cấu hình** để chỉnh icon khay hệ thống và màu của bảng điều khiển. Phần màu giao diện có từ v4.4.0 và chỉ có ở bản Sciter.
+
+![Bảng điều khiển và cửa sổ Icon & màu giao diện với màu tự chọn](/images/vkey-ui-colors.png)
+
+- **Tuỳ chỉnh icon:** chọn kiểu icon khay hệ thống, hoặc **Tự chọn** để đặt màu riêng cho `V` và `E`.
+- **Icon V/E nổi:** hiện chỉ báo `V`/`E` nổi trên màn hình, hữu ích khi dùng nhiều màn hình hoặc ứng dụng toàn màn hình.
+- **Màu nhấn:** màu của nút, công tắc, tab đang chọn và thanh trượt.
+- **Màu tiêu đề:** màu chữ tiêu đề của các cửa sổ VKey.
+
+Bấm vào ô màu để mở bảng chọn màu của Windows; bấm **Mặc định** để trở về màu gốc. Bảng điều khiển đổi màu ngay, còn các cửa sổ phụ đang mở nhận màu mới ở lần mở kế tiếp. Nếu chọn màu nhấn quá nhạt, chữ trắng trên nút có thể khó đọc.
+
 ## <span id="troubleshooting">Xử lý sự cố và bảo mật</span>
 
 ### VKey không đặt dấu trong một ứng dụng
