@@ -104,31 +104,34 @@ Engine C++20 có sẵn đáp ứng các chức năng gõ thông thường. Engin
 
 ### Luôn giữ một từ riêng (Từ điển cá nhân)
 
-Khi bật **Kiểm tra chính tả nâng cao**, engine chính tả có thể tự động sửa một số từ lạ, từ lóng hoặc từ ít gặp mà nó coi là gõ nhầm (ví dụ: `soaf` tự sửa thành `sào`, `khuwm` tự sửa thành `khum`). Bạn có thể thêm các từ này vào **Từ điển cá nhân** để bảo vệ chúng không bị tự động sửa.
+Khi bật **Kiểm tra chính tả nâng cao**, VKey có thể coi một số từ lóng hoặc từ ít gặp là gõ nhầm và tự sửa, ví dụ `soaf` thành `sào`, `khuwm` thành `khum`. Thêm những từ đó vào **Từ điển cá nhân** để VKey giữ nguyên chúng.
 
-#### Cách 1: Sử dụng giao diện trực quan (Khuyên dùng)
+#### Cách 1: Dùng cửa sổ Từ điển cá nhân (nên dùng)
 
-1. Nhấp chuột phải vào biểu tượng VKey ở khay hệ thống (System Tray) và chọn **Từ điển & Loại trừ chính tả** (hoặc mở từ cửa sổ Cài đặt).
-2. Chọn tab **Từ điển cá nhân**:
-   - **Thêm từ:** Nhập từ cần giữ nguyên vào ô văn bản (ví dụ `soà`, `khưm`, `alo`, tên riêng, thuật ngữ...), sau đó nhấn nút **Thêm** (hoặc nhấn phím `Enter`).
-   - **Sửa / Xóa:** Nhấp chọn từ trong danh sách để chỉnh sửa hoặc nhấn **Xóa** để bỏ từ đó khỏi danh sách bảo vệ.
-   - **Nạp / Xuất file:** Nhấn **Nạp từ file...** để nhập hàng loạt từ file văn bản `.txt` hoặc **Xuất ra file...** để sao lưu từ điển của bạn.
-   Mỗi thay đổi (Thêm, Sửa, Xóa, Nạp file, bật/tắt Kiểm tra chính tả nâng cao) được **áp dụng ngay lập tức** — không cần nhấn thêm nút "Lưu". VKey đồng bộ tức thì cho cả Hook Engine lẫn TSF mà không cần khởi động lại.
+1. Nhấp chuột phải vào biểu tượng VKey ở khay hệ thống, chọn **Từ điển & Loại trừ chính tả**. Cũng có thể mở từ cửa sổ Cài đặt.
+2. Mở tab **Từ điển cá nhân**:
+   - **Thêm:** nhập từ cần giữ (ví dụ `soà`, `khưm`, `alo`, tên riêng, thuật ngữ) rồi nhấn **Thêm** hoặc `Enter`.
+   - **Sửa, xóa:** chọn từ trong danh sách để sửa, hoặc nhấn **Xóa** để bỏ từ đó.
+   - **Nạp, xuất file:** **Nạp từ file...** nhập nhiều từ từ một file `.txt`; **Xuất ra file...** lưu lại từ điển.
 
-#### Cách 2: Chỉnh sửa thủ công file `user_dictionary.txt`
+Mọi thay đổi ở đây, kể cả bật hoặc tắt Kiểm tra chính tả nâng cao, có hiệu lực ngay mà không cần nhấn Lưu. Cả hook engine lẫn TSF đều nhận thay đổi mà không phải khởi động lại VKey.
 
-File `user_dictionary.txt` nằm cùng thư mục với `config.toml` (thường là thư mục cài đặt VKey). Nếu thư mục đó không có quyền ghi, hãy đặt file trong `%APPDATA%\\VKey`. File **không được tạo tự động** — bạn phải tự tạo bằng tay hoặc dùng giao diện **Từ điển cá nhân** ở Cách 1 để VKey tạo và quản lý giúp bạn.
+#### Cách 2: Sửa trực tiếp file `user_dictionary.txt`
 
-1. Hãy báo lỗi tự sửa tại [GitHub Issues](https://github.com/phatMT97/VKey/issues) trước khi thêm từ.
-2. Mở `user_dictionary.txt` bằng Notepad hoặc trình soạn thảo văn bản.
-3. Thêm mỗi từ cần giữ vào một dòng riêng biệt (ví dụ `alo`, `khưm`, `soà`).
-4. Lưu file ở dạng mã hóa **UTF-8**.
-5. Nhấn chuột phải vào Tray icon chọn **Từ điển & Loại trừ chính tả** → **Nạp lại** → **Lưu & Áp dụng** (hoặc chuyển chế độ Nâng cao → Cơ bản → Nâng cao) để nạp lại từ điển.
+File nằm cùng thư mục với `config.toml`, thường là thư mục cài đặt VKey. Nếu thư mục đó không cho ghi, đặt file trong `%APPDATA%\VKey`. VKey không tự tạo file này: bạn tạo bằng tay, hoặc dùng Cách 1 để VKey tạo và quản lý file.
 
-> 💡 **Lưu ý định dạng file:**
-> - Các dòng trống và dòng bắt đầu bằng ký tự `#` được tính là dòng chú thích và được bỏ qua (lưu ý: không dùng dấu `;` vì engine Rust chỉ nhận diện dấu `#` làm chú thích).
-> - File trống hoặc chỉ có comment là hợp lệ và sẽ xóa danh sách bảo vệ.
-> - Nếu file có lỗi mã hóa UTF-8, dòng không hợp lệ hoặc file bị lỗi, VKey sẽ tự động giữ lại danh sách hợp lệ gần nhất để tránh gián đoạn trải nghiệm gõ. Danh sách từ điển chỉ được lưu trữ và xử lý hoàn toàn cục bộ trên máy tính của bạn.
+Nếu VKey tự sửa sai một từ, hãy báo tại [GitHub Issues](https://github.com/phatMT97/VKey/issues) trước khi thêm từ đó.
+
+1. Mở `user_dictionary.txt` bằng Notepad hoặc trình soạn thảo văn bản khác.
+2. Viết mỗi từ cần giữ trên một dòng, ví dụ `alo`, `khưm`, `soà`.
+3. Lưu file với mã hóa **UTF-8**.
+4. Nạp lại từ điển: nhấp chuột phải vào biểu tượng VKey ở khay hệ thống, chọn **Từ điển & Loại trừ chính tả** → **Nạp lại** → **Lưu & Áp dụng**. Cách khác là chuyển chế độ Nâng cao → Cơ bản → Nâng cao.
+
+> **Định dạng file**
+> - Dòng trống và dòng bắt đầu bằng `#` được bỏ qua. Không dùng `;` để ghi chú: engine Rust chỉ nhận `#`.
+> - File trống hoặc chỉ có ghi chú vẫn hợp lệ, và sẽ xóa danh sách từ đang giữ.
+> - Nếu file hỏng, sai mã hóa UTF-8 hoặc có dòng không hợp lệ, VKey tiếp tục dùng danh sách hợp lệ gần nhất.
+> - Danh sách chỉ được lưu và xử lý trên máy của bạn.
 
 ## <span id="hotkeys">Quản lý phím tắt</span>
 
@@ -214,16 +217,18 @@ Watchdog là tùy chọn riêng, mặc định tắt. Khi được bật, chươ
 
 ### Trì hoãn khởi động (Startup delay)
 
-Khi Windows vừa khởi động vào Desktop, nhiều ứng dụng chạy nền (Discord, Steam, phần mềm diệt virus, công cụ gõ tắt bên thứ ba như Jitbit AutoText, PhraseExpress...) cũng đồng loạt khởi động. Nếu VKey khởi động quá sớm, một số phần mềm mở sau có thể cài hook đè lên trên VKey và gây xung đột hoặc sai lệch phím.
+Lúc Windows vừa vào Desktop, nhiều phần mềm chạy nền khởi động cùng lúc: Discord, Steam, phần mềm diệt virus, công cụ gõ tắt như Jitbit AutoText hay PhraseExpress. Phần mềm nào mở sau VKey có thể cài hook đè lên hook của VKey, gây xung đột hoặc sai phím.
 
-Trong tab **Hệ thống** → dưới mục **Khởi động cùng Windows**, bạn có thể tùy chỉnh **Trì hoãn khởi động** từ `0` đến `60` giây (khuyến nghị `3` đến `5` giây). Khi bật, VKey sẽ đợi đúng số giây này để các phần mềm khác mở xong xuôi rồi mới nạp hook, đảm bảo VKey luôn nhận phím trước tiên.
+Trong tab **Hệ thống**, ngay dưới **Khởi động cùng Windows**, đặt **Trì hoãn khởi động** từ `0` đến `60` giây; nên dùng `3` đến `5` giây. VKey chờ hết thời gian đó rồi mới nạp hook, để nhận phím trước các phần mềm đã mở.
 
 ### Khởi động lại nhanh từ khay hệ thống (Restart VKey)
 
-Khi gặp các tình huống phím bị can thiệp bởi ứng dụng khác (game có anticheat, phần mềm gõ tắt ngoài cài hook đè, hoặc sau khi kết nối Remote Desktop), bạn không cần thoát và mở lại thủ công:
+Khi một ứng dụng khác chen vào việc nhận phím (game có anticheat, phần mềm gõ tắt cài hook đè, hoặc sau khi kết nối Remote Desktop), không cần thoát rồi mở lại VKey:
 
-- Nhấp chuột phải vào icon VKey ở khay hệ thống (traybar) → chọn **Khởi động lại** (Restart).
-- VKey sẽ khởi chạy lại ngay lập tức và tự động lấy lại quyền ưu tiên cao nhất ở đầu chuỗi hook bàn phím của Windows.
+1. Nhấp chuột phải vào biểu tượng VKey ở khay hệ thống.
+2. Chọn **Khởi động lại**.
+
+VKey chạy lại ngay và cài lại hook, nhờ đó trở về đầu chuỗi hook bàn phím của Windows.
 
 ## <span id="ui-colors">Icon và màu giao diện</span>
 
