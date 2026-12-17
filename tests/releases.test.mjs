@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  countDownloads, formatFileSize, formatReleaseDate, getAssetSha256, getCachedLatestRelease,
+  formatFileSize, formatReleaseDate, getAssetSha256, getCachedLatestRelease,
   getDownloadAsset, getDownloadUrl, getLatestRelease, getStableReleases, parseRelease,
 } from '../src/lib/releases.mjs';
 
@@ -67,12 +67,9 @@ test('Classic gets its own archive, with size and checksum only when GitHub repo
   assert.equal(getDownloadAsset({ ...parsed, assets: [] }, 'classic'), null);
 });
 
-test('release history lists stable releases newest first and counts archive downloads only', async () => {
+test('release history lists stable releases newest first', async () => {
   const entry = (tag, published_at, extra = {}) => ({ ...release, tag_name: tag, name: tag, published_at,
-    html_url: `${base}/tag/${tag}`, assets: [
-      { name: 'VKey.zip', browser_download_url: `${base}/download/${tag}/VKey.zip`, download_count: 100 },
-      { name: 'VKey.zip.sha256', browser_download_url: `${base}/download/${tag}/VKey.zip.sha256`, download_count: 7 },
-    ], ...extra });
+    html_url: `${base}/tag/${tag}`, ...extra });
   const list = [
     entry('pre-4.4', '2026-12-15T00:00:00Z', { prerelease: true }),
     entry('v4.2.0', '2026-07-05T00:00:00Z'),
@@ -82,7 +79,6 @@ test('release history lists stable releases newest first and counts archive down
   ];
   const releases = await getStableReleases('phatMT97', 'VKey', { fetchImpl: async () => new Response(JSON.stringify(list)) });
   assert.deepEqual(releases.map((item) => item.tag_name), ['v4.3.0', 'v4.2.0']);
-  assert.equal(countDownloads(releases), 200);
   assert.equal(await getStableReleases('phatMT97', 'VKey', { fetchImpl: async () => new Response('', { status: 403 }) }), null);
 });
 

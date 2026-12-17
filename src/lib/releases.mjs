@@ -1,6 +1,6 @@
 /**
  * @typedef {{name: string, browser_download_url: string, size: number|null,
- * digest: string|null, download_count: number}} ReleaseAsset
+ * digest: string|null}} ReleaseAsset
  * @typedef {{tag_name: string, name: string|null, body: string|null, html_url: string,
  * published_at: string, prerelease: boolean, draft: boolean, assets: ReleaseAsset[]}} GitHubRelease
  * @typedef {'standard'|'classic'} Edition
@@ -59,7 +59,6 @@ export function parseRelease(data, owner, repo) {
         browser_download_url: asset.browser_download_url,
         size: Number.isFinite(asset.size) && asset.size > 0 ? asset.size : null,
         digest: typeof asset.digest === 'string' && /^sha256:[0-9a-f]{64}$/.test(asset.digest) ? asset.digest : null,
-        download_count: Number.isFinite(asset.download_count) && asset.download_count > 0 ? asset.download_count : 0,
       })),
   };
 }
@@ -157,25 +156,12 @@ export function getAssetSha256(asset) {
   return asset?.digest ? asset.digest.slice('sha256:'.length) : null;
 }
 
-/** Downloads of application archives across the given releases (checksums and signatures excluded). */
-/** @param {GitHubRelease[]} releases */
-export function countDownloads(releases) {
-  return releases.reduce((total, release) => total + release.assets
-    .filter((asset) => asset.name.toLowerCase().endsWith('.zip'))
-    .reduce((sum, asset) => sum + asset.download_count, 0), 0);
-}
-
 /** @param {number} bytes */
 export function formatFileSize(bytes) {
   const kilobytes = bytes / 1024;
   // Switch units before four digits: "1 MB" reads better than "1.019 KB".
   if (kilobytes >= 1000) return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(kilobytes / 1024)} MB`;
   return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Math.max(1, kilobytes))} KB`;
-}
-
-/** @param {number} value */
-export function formatCount(value) {
-  return new Intl.NumberFormat('vi-VN').format(value);
 }
 
 /**
