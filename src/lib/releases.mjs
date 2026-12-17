@@ -1,190 +1,20 @@
-/** @param {string} value */
-function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-/** @param {string} value */
-function escapeAttribute(value) {
-  return escapeHtml(value).replaceAll('`', '&#96;');
-}
-
-/** @param {string} value */
-function isSafeUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
-
-/** @param {string} value */
-function renderInlineMarkdown(value) {
-  let html = escapeHtml(value.replaceAll('—', ' - ').replaceAll('–', '-'));
-
-  html = html.replace(/\[!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)\]\((https?:\/\/[^\s)]+)\)/g, (_match, alt, imageUrl, linkUrl) => {
-    if (!isSafeUrl(imageUrl) || !isSafeUrl(linkUrl)) return '';
-    return `<a href="${escapeAttribute(linkUrl)}" target="_blank" rel="noreferrer"><img src="${escapeAttribute(imageUrl)}" alt="${escapeAttribute(alt)}" loading="lazy" /></a>`;
-  });
-  html = html.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (_match, alt, imageUrl) => {
-    if (!isSafeUrl(imageUrl)) return '';
-    return `<img src="${escapeAttribute(imageUrl)}" alt="${escapeAttribute(alt)}" loading="lazy" />`;
-  });
-  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_match, label, linkUrl) => {
-    if (!isSafeUrl(linkUrl)) return label;
-    return `<a href="${escapeAttribute(linkUrl)}" target="_blank" rel="noreferrer">${label}</a>`;
-  });
-  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-
-  return html;
-}
-
-/** @param {string} markdown */
-export function renderReleaseMarkdown(markdown) {
-  // Strip leading h1/h2 title if it duplicates the release card header
-  const cleanMarkdown = markdown.trim().replace(/^#{1,2}\s+[^\n]+\n*/, '');
-  const lines = cleanMarkdown.replace(/\r\n/g, '\n').split('\n');
-  const output = [];
-  const paragraph = [];
-  const codeLines = [];
-  let listType = null;
-  let inCodeBlock = false;
-  let codeLanguage = '';
-
-  const closeParagraph = () => {
-    if (paragraph.length === 0) return;
-    output.push(`<p>${renderInlineMarkdown(paragraph.join(' '))}</p>`);
-    paragraph.length = 0;
-  };
-
-  const closeList = () => {
-    if (!listType) return;
-    output.push(`</${listType}>`);
-    listType = null;
-  };
-
-  const closeCodeBlock = () => {
-    const languageClass = codeLanguage ? ` class="language-${escapeAttribute(codeLanguage)}"` : '';
-    output.push(`<pre><code${languageClass}>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
-    codeLines.length = 0;
-    codeLanguage = '';
-    inCodeBlock = false;
-  };
-
-  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-    const rawLine = lines[lineIndex];
-    const line = rawLine.trim();
-    const fence = line.match(/^```\s*([\w-]*)\s*$/);
-
-    if (fence) {
-      if (inCodeBlock) {
-        closeCodeBlock();
-      } else {
-        closeParagraph();
-        closeList();
-        inCodeBlock = true;
-        codeLanguage = fence[1] ?? '';
-      }
-      continue;
-    }
-
-    if (inCodeBlock) {
-      codeLines.push(rawLine);
-      continue;
-    }
-
-    if (!line) {
-      closeParagraph();
-      closeList();
-      continue;
-    }
-
-    if (/^\|/.test(line) && /^\|?\s*:?-{3,}/.test(lines[lineIndex + 1]?.trim() ?? '')) {
-      closeParagraph();
-      closeList();
-      const cells = (row) => row.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
-      const headers = cells(line);
-      output.push('<table><thead><tr>' + headers.map((cell) => `<th scope="col">${renderInlineMarkdown(cell)}</th>`).join('') + '</tr></thead><tbody>');
-      lineIndex++;
-      while (/^\|/.test(lines[lineIndex + 1]?.trim() ?? '')) {
-        const row = cells(lines[++lineIndex]);
-        output.push('<tr>' + headers.map((_, index) => `<td>${renderInlineMarkdown(row[index] ?? '')}</td>`).join('') + '</tr>');
-      }
-      output.push('</tbody></table>');
-      continue;
-    }
-
-    const heading = line.match(/^(#{1,6})\s+(.+)$/);
-    if (heading) {
-      closeParagraph();
-      closeList();
-      const level = Math.min(heading[1].length + 2, 6);
-      output.push(`<h${level}>${renderInlineMarkdown(heading[2])}</h${level}>`);
-      continue;
-    }
-
-    if (/^---+$/.test(line)) {
-      closeParagraph();
-      closeList();
-      output.push('<hr />');
-      continue;
-    }
-
-    const unordered = line.match(/^[-*+]\s+(.+)$/);
-    if (unordered) {
-      closeParagraph();
-      if (listType !== 'ul') {
-        closeList();
-        output.push('<ul>');
-        listType = 'ul';
-      }
-      output.push(`<li>${renderInlineMarkdown(unordered[1])}</li>`);
-      continue;
-    }
-
-    const ordered = line.match(/^\d+\.\s+(.+)$/);
-    if (ordered) {
-      closeParagraph();
-      if (listType !== 'ol') {
-        closeList();
-        output.push('<ol>');
-        listType = 'ol';
-      }
-      output.push(`<li>${renderInlineMarkdown(ordered[1])}</li>`);
-      continue;
-    }
-
-    const quote = line.match(/^>\s*(.*)$/);
-    if (quote) {
-      closeParagraph();
-      closeList();
-      if (quote[1] && !/^\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$/.test(quote[1])) {
-        output.push(`<blockquote>${renderInlineMarkdown(quote[1])}</blockquote>`);
-      }
-      continue;
-    }
-
-    closeList();
-    paragraph.push(line);
-  }
-
-  if (inCodeBlock) closeCodeBlock();
-  closeParagraph();
-  closeList();
-  return output.join('\n');
-}
-
-
 /**
+ * @typedef {{name: string, browser_download_url: string, size: number|null,
+ * digest: string|null, download_count: number}} ReleaseAsset
  * @typedef {{tag_name: string, name: string|null, body: string|null, html_url: string,
- * published_at: string, assets: {name: string, browser_download_url: string}[]}} GitHubRelease
+ * published_at: string, prerelease: boolean, draft: boolean, assets: ReleaseAsset[]}} GitHubRelease
+ * @typedef {'standard'|'classic'} Edition
+ * @typedef {{token?: string, fetchImpl?: typeof fetch}} FetchOptions
  */
+
+const API_ROOT = 'https://api.github.com';
+const TIME_ZONE = 'Asia/Ho_Chi_Minh';
+
+/** Archive names per edition, newest naming first. */
+const EDITION_ASSETS = {
+  standard: ['VKey-x64.zip', 'VKey.zip', 'VKey.exe'],
+  classic: ['VKeyClassic-x64.zip', 'VKeyClassic.zip'],
+};
 
 /** @param {string} value @param {string} owner @param {string} repo */
 function isRepositoryUrl(value, owner, repo) {
@@ -198,47 +28,166 @@ function isRepositoryUrl(value, owner, repo) {
 }
 
 /**
- * @param {string} owner
- * @param {string} repo
- * @param {{token?: string, fetchImpl?: typeof fetch}} options
+ * Validates untrusted release data (API response or cached copy) and keeps only the
+ * fields the site uses. Anything pointing outside the repository's releases is dropped.
+ * @param {any} data @param {string} owner @param {string} repo
+ * @returns {GitHubRelease|null}
+ */
+export function parseRelease(data, owner, repo) {
+  if (!data || typeof data !== 'object') return null;
+  if (typeof data.tag_name !== 'string' || typeof data.html_url !== 'string' ||
+      !isRepositoryUrl(data.html_url, owner, repo) ||
+      typeof data.published_at !== 'string' || !Number.isFinite(Date.parse(data.published_at)) ||
+      !(data.name === null || data.name === undefined || typeof data.name === 'string') ||
+      !(data.body === null || data.body === undefined || typeof data.body === 'string') ||
+      !Array.isArray(data.assets)) return null;
+
+  return {
+    tag_name: data.tag_name,
+    name: data.name ?? null,
+    body: data.body ?? null,
+    html_url: data.html_url,
+    published_at: data.published_at,
+    prerelease: data.prerelease === true,
+    draft: data.draft === true,
+    assets: data.assets
+      .filter((/** @type {any} */ asset) => asset && typeof asset.name === 'string' &&
+        typeof asset.browser_download_url === 'string' &&
+        isRepositoryUrl(asset.browser_download_url, owner, repo))
+      .map((/** @type {any} */ asset) => ({
+        name: asset.name,
+        browser_download_url: asset.browser_download_url,
+        size: Number.isFinite(asset.size) && asset.size > 0 ? asset.size : null,
+        digest: typeof asset.digest === 'string' && /^sha256:[0-9a-f]{64}$/.test(asset.digest) ? asset.digest : null,
+        download_count: Number.isFinite(asset.download_count) && asset.download_count > 0 ? asset.download_count : 0,
+      })),
+  };
+}
+
+/** @param {string} path @param {FetchOptions} options */
+async function requestJson(path, { token, fetchImpl = globalThis.fetch } = {}) {
+  /** @type {Record<string, string>} */
+  const headers = { Accept: 'application/vnd.github+json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetchImpl(`${API_ROOT}${path}`, {
+    headers,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10000),
+  });
+  return response.ok ? response.json() : null;
+}
+
+/**
+ * @param {string} owner @param {string} repo @param {FetchOptions} [options]
  * @returns {Promise<GitHubRelease|null>}
  */
-export async function getLatestRelease(owner, repo, { token, fetchImpl = globalThis.fetch } = {}) {
+export async function getLatestRelease(owner, repo, options = {}) {
   try {
-    /** @type {Record<string, string>} */
-    const headers = { Accept: 'application/vnd.github+json' };
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const response = await fetchImpl(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/latest`, {
-      headers,
-      cache: 'no-store',
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) return null;
-    const release = await response.json();
-    if (typeof release.tag_name !== 'string' || typeof release.html_url !== 'string' ||
-        !isRepositoryUrl(release.html_url, owner, repo) ||
-        typeof release.published_at !== 'string' || !Number.isFinite(Date.parse(release.published_at)) ||
-        !(release.name === null || typeof release.name === 'string') ||
-        !(release.body === null || typeof release.body === 'string') || !Array.isArray(release.assets)) return null;
-    release.assets = release.assets.filter((asset) => typeof asset.name === 'string' &&
-      typeof asset.browser_download_url === 'string' && isRepositoryUrl(asset.browser_download_url, owner, repo));
-    return release;
+    const data = await requestJson(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/latest`, options);
+    return parseRelease(data, owner, repo);
   } catch {
     return null;
   }
 }
 
-/** @param {GitHubRelease} release */
-export function getDownloadUrl(release) {
-  for (const name of ['VKey-x64.zip', 'VKey.zip', 'VKey.exe']) {
-    const asset = release.assets.find((candidate) => candidate.name === name);
-    if (asset) return asset.browser_download_url;
+/**
+ * Published stable releases, newest first. Returns null when the list could not be loaded.
+ * @param {string} owner @param {string} repo @param {FetchOptions} [options]
+ * @returns {Promise<GitHubRelease[]|null>}
+ */
+export async function getStableReleases(owner, repo, options = {}) {
+  try {
+    const data = await requestJson(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases?per_page=100`, options);
+    if (!Array.isArray(data)) return null;
+    return data
+      .map((entry) => parseRelease(entry, owner, repo))
+      .filter((release) => release !== null && !release.prerelease && !release.draft)
+      .sort((first, second) => Date.parse(second.published_at) - Date.parse(first.published_at));
+  } catch {
+    return null;
   }
-  return release.html_url;
 }
 
-/** @param {string} publishedAt */
+/**
+ * The latest release, reusing a recent copy from storage so that moving between
+ * pages does not spend the visitor's anonymous GitHub API quota.
+ * @param {string} owner @param {string} repo
+ * @param {FetchOptions & {storage?: Pick<Storage, 'getItem'|'setItem'>|null, now?: number, maxAgeMs?: number}} [options]
+ * @returns {Promise<GitHubRelease|null>}
+ */
+export async function getCachedLatestRelease(owner, repo, { storage = null, now = Date.now(), maxAgeMs = 10 * 60 * 1000, ...options } = {}) {
+  const key = `vkey-release:${owner}/${repo}`.toLowerCase();
+  try {
+    const cached = JSON.parse(storage?.getItem(key) ?? 'null');
+    if (cached && Number.isFinite(cached.savedAt) && now >= cached.savedAt && now - cached.savedAt < maxAgeMs) {
+      const release = parseRelease(cached.release, owner, repo);
+      if (release) return release;
+    }
+  } catch {
+    // Unreadable cache: fall through to the network.
+  }
+
+  const release = await getLatestRelease(owner, repo, options);
+  if (release) {
+    try {
+      storage?.setItem(key, JSON.stringify({ savedAt: now, release }));
+    } catch {
+      // Storage may be full or blocked; the release is still usable.
+    }
+  }
+  return release;
+}
+
+/** @param {GitHubRelease} release @param {Edition} [edition] @returns {ReleaseAsset|null} */
+export function getDownloadAsset(release, edition = 'standard') {
+  for (const name of EDITION_ASSETS[edition]) {
+    const asset = release.assets.find((candidate) => candidate.name === name);
+    if (asset) return asset;
+  }
+  return null;
+}
+
+/** @param {GitHubRelease} release @param {Edition} [edition] */
+export function getDownloadUrl(release, edition = 'standard') {
+  return getDownloadAsset(release, edition)?.browser_download_url ?? release.html_url;
+}
+
+/** @param {ReleaseAsset|null|undefined} asset @returns {string|null} */
+export function getAssetSha256(asset) {
+  return asset?.digest ? asset.digest.slice('sha256:'.length) : null;
+}
+
+/** Downloads of application archives across the given releases (checksums and signatures excluded). */
+/** @param {GitHubRelease[]} releases */
+export function countDownloads(releases) {
+  return releases.reduce((total, release) => total + release.assets
+    .filter((asset) => asset.name.toLowerCase().endsWith('.zip'))
+    .reduce((sum, asset) => sum + asset.download_count, 0), 0);
+}
+
+/** @param {number} bytes */
+export function formatFileSize(bytes) {
+  const kilobytes = bytes / 1024;
+  // Switch units before four digits: "1 MB" reads better than "1.019 KB".
+  if (kilobytes >= 1000) return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(kilobytes / 1024)} MB`;
+  return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(Math.max(1, kilobytes))} KB`;
+}
+
+/** @param {number} value */
+export function formatCount(value) {
+  return new Intl.NumberFormat('vi-VN').format(value);
+}
+
+/**
+ * Formats in Vietnam time so the build server and the visitor's browser agree on the day.
+ * @param {string} publishedAt
+ */
 export function formatReleaseDate(publishedAt) {
-  return new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: 'long', year: 'numeric' })
+  return new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: 'long', year: 'numeric', timeZone: TIME_ZONE })
     .format(new Date(publishedAt));
+}
+
+/** @param {GitHubRelease} release */
+export function getReleaseTitle(release) {
+  return release.name || release.tag_name;
 }

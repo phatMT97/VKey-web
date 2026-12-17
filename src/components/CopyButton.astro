@@ -1,0 +1,28 @@
+---
+import { Check, Copy } from 'lucide-astro';
+
+interface Props {
+  label: string;
+  /** Id of the element whose text is copied. */
+  target?: string;
+  /** Literal text to copy, when it is not shown in full on the page. */
+  text?: string;
+  size?: number;
+  class?: string;
+}
+
+const { label, target, text, size = 16, class: className } = Astro.props;
+---
+
+<button
+  class:list={['copy-button', className]}
+  type="button"
+  data-copy
+  data-copy-target={target}
+  data-copy-text={text}
+  aria-label={label}
+  title={label}
+>
+  <Copy class="copy-icon" size={size} aria-hidden="true" />
+  <Check class="copy-icon-done" size={size} aria-hidden="true" />
+</button>

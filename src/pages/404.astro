@@ -1,0 +1,36 @@
+---
+import { ArrowLeft, FileText } from 'lucide-astro';
+import Brand from '../components/Brand.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { guidePath } from '../lib/site';
+import '../styles/guide.css';
+---
+
+<BaseLayout
+  title="Không tìm thấy trang - VKey"
+  description="Trang bạn tìm không tồn tại trên website VKey."
+  bodyClass="guide-page"
+  noindex
+>
+  <header class="guide-header">
+    <Brand href="/" label="Về trang chủ VKey" eager />
+    <div class="guide-header-actions">
+      <ThemeToggle />
+    </div>
+  </header>
+
+  <main>
+    <section class="guide-hero not-found" aria-labelledby="not-found-title">
+      <p class="guide-kicker">Lỗi 404</p>
+      <h1 id="not-found-title">Không tìm thấy trang này.</h1>
+      <p class="guide-intro">
+        Đường dẫn có thể đã đổi hoặc bị gõ nhầm. Bạn có thể quay về trang chủ để tải VKey hoặc mở hướng dẫn sử dụng.
+      </p>
+      <div class="guide-hero-actions">
+        <a class="guide-start-link" href="/"><ArrowLeft size={17} aria-hidden="true" /> Về trang chủ</a>
+        <a class="guide-source-link" href={guidePath}><FileText size={16} aria-hidden="true" /> Hướng dẫn sử dụng</a>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

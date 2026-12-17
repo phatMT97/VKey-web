@@ -1630,3 +1630,231 @@ h1 {
     font-size: 0.82rem;
   }
 }
+/* The hidden attribute must win over component display rules (flex, grid). */
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Copy feedback: the icon turns into a check mark and a short message appears. */
+.copy-button .copy-icon-done,
+.copy-button[data-copied='true'] .copy-icon {
+  display: none;
+}
+
+.copy-button[data-copied='true'] .copy-icon-done {
+  display: block;
+}
+
+.copy-button.copy-inline {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.copy-status {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 40;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: var(--navy-2);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: var(--shadow-small);
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 180ms ease;
+}
+
+.copy-status:empty {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Latest version line under the hero install command. */
+.release-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.release-badge a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgb(var(--brand-coral-rgb) / 0.3);
+  border-radius: 999px;
+  background: var(--warm);
+  color: var(--accent-text);
+  padding: 4px 12px;
+  font-weight: 800;
+}
+
+.release-badge a:hover {
+  border-color: var(--accent-text);
+}
+
+/* Earlier releases, collapsed under the latest one. */
+.release-history {
+  margin-top: 28px;
+}
+
+.release-history-title {
+  margin: 0 0 14px;
+  color: var(--heading);
+  font-size: 1.15rem;
+}
+
+.release-history-list {
+  display: grid;
+  gap: 10px;
+}
+
+.release-history-item {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-card);
+  padding: 18px 22px;
+}
+
+.release-history-item summary {
+  cursor: pointer;
+  color: var(--heading);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.release-history-date {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.release-history-body {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin-top: 18px;
+}
+
+.release-history-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.release-history-all:hover {
+  color: var(--accent-text);
+}
+
+/* Release-note constructs: nested lists, alerts, collapsible sections. */
+.changelog-content li > ul,
+.changelog-content li > ol {
+  margin: 10px 0 0;
+}
+
+.changelog-content blockquote {
+  padding-right: 16px;
+}
+
+.changelog-content blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.changelog-content .alert-title {
+  margin-bottom: 6px;
+  color: var(--accent-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.changelog-content details {
+  margin-bottom: 14px;
+}
+
+.changelog-content details > summary {
+  cursor: pointer;
+  color: var(--heading);
+  font-weight: 700;
+}
+
+.changelog-content details[open] > summary {
+  margin-bottom: 10px;
+}
+
+/* Per-edition download rows in the install card. */
+.download-item {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.install-card .asset-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.asset-sha {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.install-card .asset-meta code {
+  border-radius: 6px;
+  background: var(--surface-strong);
+  color: var(--heading);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.78rem;
+}
+
+/* Release notes start at h4 under the card title; browser defaults would make h5 and h6 smaller than body text. */
+.changelog-content h3 {
+  font-size: 1.3rem;
+}
+
+.changelog-content h4 {
+  font-size: 1.18rem;
+}
+
+.changelog-content h5 {
+  font-size: 1.05rem;
+}
+
+.changelog-content h6 {
+  font-size: 0.96rem;
+}

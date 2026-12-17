@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+
+interface Props {
+  href: string;
+  label: string;
+  eager?: boolean;
+}
+
+const { href, label, eager = false } = Astro.props;
+---
+
+<a class="brand" href={href} aria-label={label}>
+  <Image class="brand-mark" src={logo} alt="" width={38} height={38} densities={[1, 2, 3]} loading={eager ? 'eager' : 'lazy'} />
+  <span>VKey</span>
+</a>

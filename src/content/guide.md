@@ -90,7 +90,7 @@ Công tắc **Bật điều hướng theo website** được bật mặc định
 
 Popup hiển thị **Đã kết nối VKey** khi native host hoạt động. Nếu thấy **Chưa kết nối VKeyBrowserHost**, hãy kiểm tra bản VKey đang dùng có `VKeyBrowserHost.exe`, thoát/mở lại VKey để đăng ký host, sau đó khởi động lại trình duyệt và reload extension.
 
-> Đây là tính năng thử nghiệm. Thanh địa chỉ và các trang nội bộ như `chrome://` hoặc `about:` không cung cấp hostname trang web cho extension nên tiếp tục dùng trạng thái hiện tại của VKey. Xem thêm [tài liệu kỹ thuật và xử lý sự cố](https://github.com/phatMT97/VKey/blob/master/docs/BROWSER_EXTENSION.md).
+> Đây là tính năng thử nghiệm. Thanh địa chỉ và các trang nội bộ như `chrome://` hoặc `about:` không cung cấp hostname trang web cho extension nên tiếp tục dùng trạng thái hiện tại của VKey. Xem thêm [tài liệu kỹ thuật và xử lý sự cố](https://github.com/phatMT97/VKey/blob/Main/docs/BROWSER_EXTENSION.md).
 
 ## <span id="spellcheck">Chính tả, gõ tự do và khôi phục từ</span>
 
@@ -208,7 +208,7 @@ VKey đăng ký autostart theo một trong hai cơ chế:
 - Chế độ thường dùng Registry của tài khoản hiện tại.
 - Chế độ chạy với quyền Administrator dùng Task Scheduler.
 
-Sau khi cập nhật hoặc di chuyển thư mục VKey, hãy tắt rồi bật lại **Khởi động cùng Windows** để ghi đường dẫn mới. Nếu autostart vẫn lỗi, tắt VKey và làm theo [hướng dẫn gỡ cấu hình autostart cũ](https://github.com/phatMT97/VKey/blob/master/docs/uninstall-autostart.md), sau đó mở VKey và bật lại.
+Sau khi cập nhật hoặc di chuyển thư mục VKey, hãy tắt rồi bật lại **Khởi động cùng Windows** để ghi đường dẫn mới. Nếu autostart vẫn lỗi, tắt VKey và làm theo [hướng dẫn gỡ cấu hình autostart cũ](https://github.com/phatMT97/VKey/blob/Main/docs/uninstall-autostart.md), sau đó mở VKey và bật lại.
 
 Watchdog là tùy chọn riêng, mặc định tắt. Khi được bật, chương trình giám sát có thể khởi động lại VKey sau khi ứng dụng ngừng phản hồi hoặc thoát bất thường. Thoát VKey theo cách thông thường sẽ không kích hoạt khởi động lại.
 
@@ -229,7 +229,7 @@ Khi gặp các tình huống phím bị can thiệp bởi ứng dụng khác (ga
 
 Mở **Hệ thống** → **Icon & màu giao diện** → **Cấu hình** để chỉnh icon khay hệ thống và màu của bảng điều khiển. Phần màu giao diện có từ v4.4.0 và chỉ có ở bản Sciter.
 
-![Bảng điều khiển và cửa sổ Icon & màu giao diện với màu tự chọn](/images/vkey-ui-colors.png)
+![Bảng điều khiển và cửa sổ Icon & màu giao diện với màu tự chọn](../assets/vkey-ui-colors.png)
 
 - **Tuỳ chỉnh icon:** chọn kiểu icon khay hệ thống, hoặc **Tự chọn** để đặt màu riêng cho `V` và `E`.
 - **Icon V/E nổi:** hiện chỉ báo `V`/`E` nổi trên màn hình, hữu ích khi dùng nhiều màn hình hoặc ứng dụng toàn màn hình.
@@ -300,4 +300,4 @@ Trước khi gửi log:
 2. Xóa các dòng không liên quan.
 3. Chỉ gửi đoạn cần thiết để tái hiện lỗi.
 
-Đọc thêm [tài liệu bảo mật](https://github.com/phatMT97/VKey/blob/master/docs/SECURITY.md) và [GUIDE.md gốc trên GitHub](https://github.com/phatMT97/VKey/blob/master/docs/GUIDE.md).
+Đọc thêm [tài liệu bảo mật](https://github.com/phatMT97/VKey/blob/Main/docs/SECURITY.md) và [GUIDE.md gốc trên GitHub](https://github.com/phatMT97/VKey/blob/Main/docs/GUIDE.md).

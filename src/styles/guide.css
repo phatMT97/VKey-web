@@ -485,3 +485,167 @@
     flex-direction: column;
   }
 }
+
+/* In-page search, above the table of contents. */
+.guide-search {
+  margin-bottom: 12px;
+}
+
+.guide-search-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-card);
+  color: var(--muted);
+  box-shadow: var(--shadow-soft);
+  transition: border-color 160ms ease;
+}
+
+.guide-search-field:focus-within {
+  border-color: var(--accent-text);
+}
+
+.guide-search-field svg {
+  flex: 0 0 auto;
+}
+
+.guide-search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--heading);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.guide-search-field input::placeholder {
+  color: var(--muted);
+}
+
+.guide-search-status {
+  margin: 10px 4px 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.guide-search-results {
+  display: grid;
+  gap: 2px;
+  max-height: 62vh;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+  list-style: none;
+}
+
+.guide-search-results:empty {
+  display: none;
+}
+
+.guide-search-results a {
+  display: grid;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: 10px;
+}
+
+.guide-search-results a:hover,
+.guide-search-results a:focus-visible {
+  background: var(--surface-strong);
+}
+
+.guide-search-parent {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.guide-search-title {
+  color: var(--heading);
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.guide-search-snippet {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.guide-search mark {
+  border-radius: 3px;
+  background: rgb(var(--brand-coral-rgb) / 0.24);
+  color: inherit;
+}
+
+/* Link icon next to each heading, shown on hover or keyboard focus. */
+.guide-article a.heading-anchor {
+  display: inline-flex;
+  margin-left: 4px;
+  color: var(--muted);
+  vertical-align: middle;
+  opacity: 0;
+  transition: opacity 160ms ease, color 160ms ease;
+}
+
+.guide-article :is(h2, h3, h4):hover a.heading-anchor,
+.guide-article a.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+.guide-article a.heading-anchor:hover {
+  color: var(--accent-text);
+}
+
+@media (hover: none) {
+  .guide-article a.heading-anchor {
+    opacity: 0.5;
+  }
+}
+
+/* Code block with a copy button. */
+.code-block {
+  position: relative;
+  margin: 24px 0;
+}
+
+.guide-article .code-block pre {
+  margin: 0;
+  padding-right: 62px;
+}
+
+.code-block .code-copy {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.code-block .code-copy:hover,
+.code-block .code-copy[data-copied='true'] {
+  background: var(--accent);
+  color: var(--accent-action-text);
+}
+
+.not-found {
+  padding-bottom: 140px;
+}

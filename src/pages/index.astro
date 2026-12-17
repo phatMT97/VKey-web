@@ -2,7 +2,6 @@
 import {
   CheckCircle2,
   ChevronRight,
-  Copy,
   Cpu,
   Download,
   FileText,
@@ -11,7 +10,6 @@ import {
   Globe2,
   Keyboard,
   Layers,
-  Moon,
   Palette,
   RefreshCcw,
   RotateCw,
@@ -20,80 +18,124 @@ import {
   CirclePlay,
   Play,
   Sparkles,
-  Sun,
+  Tag,
   Terminal,
   Zap,
 } from 'lucide-astro';
-import '../styles/global.css';
+import Brand from '../components/Brand.astro';
+import CopyButton from '../components/CopyButton.astro';
+import ReleaseHistoryItem from '../components/ReleaseHistoryItem.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { faq } from '../data/faq';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { renderReleaseMarkdown } from '../lib/markdown.mjs';
+import {
+  countDownloads, formatCount, formatFileSize, formatReleaseDate, getAssetSha256, getDownloadAsset,
+  getDownloadUrl, getLatestRelease, getReleaseTitle, getStableReleases,
+} from '../lib/releases.mjs';
+import {
+  githubOwner, githubRepo, guidePath, releasesUrl, repoUrl, wingetClassicId, wingetStandardId,
+} from '../lib/site';
 
-import { getLatestRelease, getDownloadUrl, formatReleaseDate, renderReleaseMarkdown } from '../lib/releases.mjs';
+const HISTORY_SIZE = 4;
+const title = 'VKey - Bộ gõ tiếng Việt cho Windows';
+const description = 'VKey là bộ gõ tiếng Việt mã nguồn mở cho Windows, hỗ trợ Telex, VNI, cấu hình theo ứng dụng và xử lý phím gõ ngay trên máy.';
 
-const githubOwner = import.meta.env.PUBLIC_GITHUB_OWNER ?? 'phatMT97';
-const githubRepo = import.meta.env.PUBLIC_GITHUB_REPO ?? 'VKey';
 const githubToken = import.meta.env.GITHUB_TOKEN;
-const wingetStandardId = import.meta.env.PUBLIC_WINGET_ID ?? 'PhatMT97.VKey';
-const wingetClassicId = 'PhatMT97.VKey.Classic';
-const releasesUrl = `https://github.com/${githubOwner}/${githubRepo}/releases`;
-const repoUrl = `https://github.com/${githubOwner}/${githubRepo}`;
-const guideUrl = '/guide';
-const autostartGuideUrl = `https://github.com/${githubOwner}/${githubRepo}/blob/master/docs/uninstall-autostart.md`;
-const antivirusGuideUrl = `https://github.com/${githubOwner}/${githubRepo}/blob/master/docs/ANTIVIRUS.md`;
+const [latestFromApi, stableReleases] = await Promise.all([
+  getLatestRelease(githubOwner, githubRepo, { token: githubToken }),
+  getStableReleases(githubOwner, githubRepo, { token: githubToken }),
+]);
+const latestRelease = latestFromApi ?? stableReleases?.[0] ?? null;
+if (!latestRelease) {
+  // The page still works: visitors' browsers fetch the release themselves.
+  console.warn(`[releases] Could not load the latest release of ${githubOwner}/${githubRepo}; building with placeholders. Set GITHUB_TOKEN to avoid the anonymous API rate limit.`);
+}
 
-const latestRelease = await getLatestRelease(githubOwner, githubRepo, { token: githubToken });
-const downloadUrl = latestRelease ? getDownloadUrl(latestRelease) : `${releasesUrl}/latest`;
-const releaseTitle = latestRelease?.name || latestRelease?.tag_name || 'Phiên bản mới nhất';
+const renderNotes = (release: NonNullable<typeof latestRelease>) => release.body?.trim()
+  ? renderReleaseMarkdown(release.body, { title: getReleaseTitle(release), tag: release.tag_name, owner: githubOwner, repo: githubRepo })
+  : '';
+
+const releaseTitle = latestRelease ? getReleaseTitle(latestRelease) : 'Phiên bản mới nhất';
 const releaseDate = latestRelease ? formatReleaseDate(latestRelease.published_at) : null;
-const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latestRelease.body) : '';
+const changelogHtml = latestRelease ? renderNotes(latestRelease) : '';
+const emptyNotesHtml = '<p class="empty-note">Chưa có nội dung changelog công khai. Xem bản phát hành trên GitHub.</p>';
+
+const previousReleases = latestRelease
+  ? (stableReleases ?? [])
+      .filter((release) => Date.parse(release.published_at) < Date.parse(latestRelease.published_at))
+      .slice(0, HISTORY_SIZE)
+  : [];
+const totalDownloads = stableReleases ? countDownloads(stableReleases) : 0;
+
+const editions = ([
+  { id: 'standard', label: 'Tải bản Tiêu chuẩn' },
+  { id: 'classic', label: 'Tải bản Classic' },
+] as const).map((edition) => {
+  const asset = latestRelease ? getDownloadAsset(latestRelease, edition.id) : null;
+  const sha256 = getAssetSha256(asset);
+  return {
+    ...edition,
+    url: latestRelease ? getDownloadUrl(latestRelease, edition.id) : `${releasesUrl}/latest`,
+    fileName: asset?.name,
+    size: asset?.size ? formatFileSize(asset.size) : null,
+    sha256,
+    shortSha256: sha256 ? `${sha256.slice(0, 8)}…${sha256.slice(-8)}` : null,
+  };
+});
+const downloadUrl = editions[0].url;
+
+const siteUrl = new URL('/', Astro.site).href;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'VKey',
+    description,
+    url: siteUrl,
+    image: new URL('/logo.png', Astro.site).href,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Windows',
+    inLanguage: 'vi',
+    isAccessibleForFree: true,
+    license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+    downloadUrl,
+    ...(latestRelease && {
+      softwareVersion: latestRelease.tag_name.replace(/^v/i, ''),
+      datePublished: latestRelease.published_at,
+    }),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((entry) => ({
+      '@type': 'Question',
+      name: entry.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        // Site-relative links must be absolute outside the page.
+        text: `<ul>${entry.answers.map((answer) => `<li>${answer}</li>`).join('')}</ul>`.replaceAll('href="/', `href="${siteUrl}`),
+      },
+    })),
+  },
+];
 ---
 
-<html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="VKey là bộ gõ tiếng Việt mã nguồn mở cho Windows, hỗ trợ Telex, VNI, cấu hình theo ứng dụng và xử lý phím gõ ngay trên máy." />
-    <meta id="theme-color" name="theme-color" content="#ffffff" />
-    <title>VKey - Bộ gõ tiếng Việt cho Windows</title>
-    <link rel="icon" href="/logo.png" />
-    <link rel="apple-touch-icon" href="/logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <script is:inline>
-      (() => {
-        let theme = 'light';
-        try {
-          const savedTheme = localStorage.getItem('vkey-theme');
-          theme = savedTheme === 'light' || savedTheme === 'dark'
-            ? savedTheme
-            : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        } catch {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        document.documentElement.dataset.theme = theme;
-        document.querySelector('#theme-color')?.setAttribute('content', theme === 'dark' ? '#111626' : '#ffffff');
-      })();
-    </script>
-  </head>
-  <body>
+<BaseLayout title={title} description={description} structuredData={structuredData}>
     <header class="site-header">
-      <a class="brand" href="#top" aria-label="VKey home">
-        <img class="brand-mark" src="/logo.png" alt="VKey logo" width="36" height="36" />
-        <span>VKey</span>
-      </a>
+      <Brand href="#top" label="VKey, về đầu trang" eager />
       <nav class="nav" aria-label="Điều hướng chính">
         <a href="#changelog">Bản phát hành</a>
         <a href="#features">Tính năng</a>
         <a href="#demo">Demo</a>
         <a href="#install">Cài đặt</a>
         <a href="#faq">Câu hỏi</a>
-        <a href={guideUrl}>Hướng dẫn</a>
+        <a href={guidePath}>Hướng dẫn</a>
       </nav>
       <div class="header-actions">
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Chuyển giao diện" title="Chuyển giao diện">
-          <Moon class="theme-icon theme-icon-moon" size={19} aria-hidden="true" />
-          <Sun class="theme-icon theme-icon-sun" size={19} aria-hidden="true" />
-        </button>
-        <a class="header-cta" href={downloadUrl} data-release-download>Tải xuống</a>
+        <ThemeToggle />
+        <a class="header-cta" href={downloadUrl} data-release-download="standard">Tải xuống</a>
       </div>
     </header>
 
@@ -107,7 +149,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
           </p>
 
           <div class="cta-row" aria-label="Download options">
-            <a class="button button-primary" href={downloadUrl} data-release-download>
+            <a class="button button-primary" href={downloadUrl} data-release-download="standard">
               <Download size={20} /> Tải bản mới nhất
             </a>
             <a class="button button-secondary" href="#install">
@@ -118,11 +160,14 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
           <div class="command-card" aria-label="Winget install command">
             <Terminal size={18} />
             <code id="winget-hero">winget install {wingetStandardId}</code>
-            <button class="copy-button" type="button" data-copy-target="winget-hero" aria-label="Sao chép lệnh winget">
-              <Copy size={16} />
-            </button>
+            <CopyButton target="winget-hero" label="Sao chép lệnh winget" />
           </div>
 
+          <p class="release-badge" data-release-badge hidden={!latestRelease}>
+            <a href="#changelog"><Tag size={15} aria-hidden="true" /> <span data-release-version>{latestRelease?.tag_name}</span></a>
+            <span>Phát hành <span data-release-date>{releaseDate}</span></span>
+            {totalDownloads > 0 && <span>{formatCount(totalDownloads)} lượt tải</span>}
+          </p>
         </div>
 
         <div class="hero-visual" aria-label="VKey app preview">
@@ -170,17 +215,43 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
           <h2>Thay đổi mới nhất</h2>
         </div>
 
-        <article class="release-card" data-release-owner={githubOwner} data-release-repo={githubRepo}>
+        <article
+          class="release-card"
+          data-release-card
+          data-release-owner={githubOwner}
+          data-release-repo={githubRepo}
+          data-release-tag={latestRelease?.tag_name}
+          data-release-published={latestRelease?.published_at}
+        >
           <div>
             <p class="release-meta" data-release-date>{releaseDate ?? 'Chưa lấy được release'}</p>
             <h3 data-release-title>{releaseTitle}</h3>
           </div>
           <a data-release-link class="release-link" href={latestRelease?.html_url ?? releasesUrl} target="_blank" rel="noreferrer">
-            Xem trên GitHub <Github size={18} />
+            Xem trên GitHub <Github size={18} aria-hidden="true" />
           </a>
 
-          <div class="changelog-content" data-release-body set:html={changelogHtml || '<p class="empty-note">Chưa có nội dung changelog công khai. Xem bản phát hành trên GitHub.</p>'}></div>
+          <div class="changelog-content" data-release-body set:html={changelogHtml || emptyNotesHtml}></div>
         </article>
+
+        <div class="release-history" data-release-history hidden={previousReleases.length === 0}>
+          <h3 class="release-history-title">Các bản trước</h3>
+          <div class="release-history-list" data-release-history-list>
+            {previousReleases.map((release) => (
+              <ReleaseHistoryItem
+                tag={release.tag_name}
+                title={getReleaseTitle(release)}
+                date={formatReleaseDate(release.published_at)}
+                url={release.html_url}
+                bodyHtml={renderNotes(release) || emptyNotesHtml}
+              />
+            ))}
+          </div>
+          <a class="release-history-all" href={releasesUrl} target="_blank" rel="noreferrer">
+            Xem tất cả bản phát hành <ChevronRight size={16} aria-hidden="true" />
+          </a>
+          <template data-release-history-template><ReleaseHistoryItem /></template>
+        </div>
       </section>
 
       <section id="features" class="section-shell">
@@ -242,7 +313,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
               </p>
             </div>
           </div>
-          <a class="guide-link" href="/guide#browser-extension">
+          <a class="guide-link" href={`${guidePath}#browser-extension`}>
             Cách cài extension <ChevronRight size={17} />
           </a>
         </aside>
@@ -260,6 +331,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
           </div>
           <video
             src="/videos/DemoTypo.mp4"
+            poster="/videos/DemoTypo-poster.jpg"
             controls
             preload="metadata"
             playsinline
@@ -293,8 +365,22 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
               </li>
             </ul>
             <div class="install-actions">
-              <a href={downloadUrl} data-release-download>Tải bản Tiêu chuẩn mới nhất <ChevronRight size={16} /></a>
-              <a class="secondary" href={releasesUrl} target="_blank" rel="noreferrer">Xem tất cả bản tải (Classic...) <ChevronRight size={16} /></a>
+              {editions.map((edition) => (
+                <div class="download-item">
+                  <a href={edition.url} data-release-download={edition.id}>
+                    <Download size={17} aria-hidden="true" /> {edition.label} <ChevronRight size={16} aria-hidden="true" />
+                  </a>
+                  <p class="asset-meta" data-asset-meta={edition.id} hidden={!edition.fileName}>
+                    <span data-asset-name>{edition.fileName}</span>
+                    <span data-asset-size-wrap hidden={!edition.size}>· <span data-asset-size>{edition.size}</span></span>
+                    <span class="asset-sha" data-asset-sha-wrap hidden={!edition.sha256}>
+                      · SHA-256 <code data-asset-sha title={edition.sha256}>{edition.shortSha256}</code>
+                      <CopyButton class="copy-inline" label={`Sao chép SHA-256 của ${edition.id === 'classic' ? 'bản Classic' : 'bản Tiêu chuẩn'}`} text={edition.sha256 ?? undefined} size={13} />
+                    </span>
+                  </p>
+                </div>
+              ))}
+              <a class="secondary" href={releasesUrl} target="_blank" rel="noreferrer">Xem tất cả bản tải <ChevronRight size={16} aria-hidden="true" /></a>
             </div>
           </article>
 
@@ -307,18 +393,14 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
                 <span class="command-group-label">Bản Tiêu chuẩn (Sciter UI)</span>
                 <div class="command-box">
                   <code id="winget-standard">winget install {wingetStandardId}</code>
-                  <button class="copy-button" type="button" data-copy-target="winget-standard" aria-label="Sao chép lệnh winget bản Tiêu chuẩn">
-                    <Copy size={16} />
-                  </button>
+                  <CopyButton target="winget-standard" label="Sao chép lệnh winget bản Tiêu chuẩn" />
                 </div>
               </div>
               <div class="command-group">
                 <span class="command-group-label">Bản Classic (Win32 Native)</span>
                 <div class="command-box">
                   <code id="winget-classic">winget install {wingetClassicId}</code>
-                  <button class="copy-button" type="button" data-copy-target="winget-classic" aria-label="Sao chép lệnh winget bản Classic">
-                    <Copy size={16} />
-                  </button>
+                  <CopyButton target="winget-classic" label="Sao chép lệnh winget bản Classic" />
                 </div>
               </div>
             </div>
@@ -333,114 +415,16 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
         </div>
 
         <div class="faq-grid">
-          <details open>
-            <summary>VKey xử lý dữ liệu phím gõ như thế nào?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Xử lý cục bộ:</strong> Theo chính sách của dự án, VKey không thu thập, lưu trữ hoặc gửi phím gõ.</li>
-                <li><strong>Mã nguồn công khai:</strong> Phần mã nguồn mở được phát hành trên GitHub theo GPL-3.0 để cộng đồng kiểm tra.</li>
-                <li><strong>Xác minh bản tải:</strong> Dự án cung cấp Sigstore và build attestation cho các bản phát hành.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details>
-            <summary>Windows hoặc phần mềm diệt virus cảnh báo VKey, tôi nên làm gì?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Kiểm tra nguồn tải:</strong> Chỉ tải từ GitHub Releases chính thức và xác minh Sigstore attestation trước khi tạo ngoại lệ.</li>
-                <li><strong>Cảnh báo theo hành vi:</strong> Bộ gõ cần đọc và gửi lại phím để đặt dấu nên có thể bị nhận diện nhầm. Trạng thái ký số tùy từng phiên bản.</li>
-                <li><a href={antivirusGuideUrl} target="_blank" rel="noreferrer">Xem cách xác minh, khôi phục và xử lý cảnh báo</a>.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details>
-            <summary>Có ESET và không gõ được tiếng Việt trên Edge/Chrome, tôi nên làm gì?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Kiểm tra tiện ích:</strong> Mở <code>edge://extensions</code>, <code>chrome://extensions</code> hoặc <code>about:addons</code> trên Firefox và tìm tiện ích ESET. Dù không thấy, hãy kiểm tra <strong>Browser protection / Safe Banking &amp; Browsing</strong> trong ứng dụng ESET.</li>
-                <li><strong>Thêm ngoại lệ:</strong> Trong ESET, mở <strong>Advanced setup (F5) → Protections → Browser protection → Browser protection allowlist → Edit → Add</strong>. Chọn đúng đường dẫn <code>VKey.exe</code> hoặc <code>VKeyClassic.exe</code> đang chạy; nếu dùng TSF, thêm cả <code>VKeyTSF.dll</code>. Chỉ thêm DLL chưa đủ cho Hook mặc định.</li>
-                <li><strong>Áp dụng:</strong> Lưu thiết lập, thoát hoàn toàn trình duyệt rồi mở lại. Có thể giữ <strong>Secure all browsers</strong> bật sau khi thêm ngoại lệ.</li>
-                <li><a href={`${guideUrl}#eset-browser`}>Xem hướng dẫn ESET chi tiết và cách xử lý nếu vẫn lỗi</a>.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details>
-            <summary>VKey có mấy phiên bản? Khác nhau như thế nào?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Bản Tiêu chuẩn (Sciter UI):</strong> Tự đổi giao diện sáng hoặc tối theo Windows và có thể nạp engine Rust tùy chọn.</li>
-                <li><strong>Bản Classic:</strong> Giao diện Win32 native. Bản phát hành chính thức không nạp engine Rust.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details>
-            <summary>SignPath Foundation áp dụng cho những tệp nào?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Hiện trạng v4.3:</strong> Cả Sciter và Classic đều chưa ký Authenticode; Windows hoặc antivirus có thể cảnh báo. SignPath không chấp thuận ký bản Sciter vì sử dụng thành phần mã nguồn đóng.</li>
-                <li><strong>Cập nhật từ v4.3.1:</strong> Cả hai phiên bản dùng chữ ký gói của dự án để cập nhật tự động. Từ v4.2 hoặc v4.3.0 cần cài thủ công một lần; chữ ký gói không thay thế Authenticode hay gỡ cảnh báo SmartScreen.</li>
-                <li><strong>Đang chờ phê duyệt lại:</strong> Phương án chỉ ký Classic chưa được SignPath chấp thuận lại.</li>
-                <li><strong>Phạm vi đề xuất:</strong> Chỉ gồm <code>VKeyClassic.exe</code>, <code>VKeyTSF.dll</code> và <code>VKeyWatchdog.exe</code> được build từ mã nguồn GPL-3.0 công khai.</li>
-                <li><strong>Cấu hình riêng:</strong> Artifact Classic được build với Rust engine bị compile-out hoàn toàn và không chứa hoặc nạp Sciter.</li>
-                <li><strong>Ngoài phạm vi:</strong> VKeyApp, installer dùng Sciter, Rust engine và thành phần proprietary không được gửi Foundation ký. <code>VKeyBrowserHost.exe</code> là mã nguồn mở GPL-3.0 nhưng không nằm trong request ba tệp hiện tại.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details>
-            <summary>Engine Rust Nâng cao là gì và có bắt buộc dùng không?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Không bắt buộc:</strong> VKey mặc định dùng engine C++20 có sẵn cho các chức năng gõ tiếng Việt thông thường.</li>
-                <li><strong>Tính năng mở rộng:</strong> Engine Rust bổ sung tự sửa một số lỗi đảo phím và nhận diện từ tiếng Anh. Tính năng này mặc định tắt.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details>
-            <summary>Chơi game có bị dính phím di chuyển (WASD) không?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Cấu hình theo game:</strong> Chọn <strong>Chế độ Game (WASD)</strong> cho ứng dụng cần dùng hoặc gán một phím tắt để chuyển nhanh.</li>
-                <li><strong>Lưu ý tương thích:</strong> Cách gửi phím có thể cần điều chỉnh theo từng game và các phần mềm đang chạy cùng lúc.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details>
-            <summary>Làm sao để tự động đổi chế độ tiếng Anh/Việt theo từng app?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Lưu chế độ theo app:</strong> VKey tự động ghi nhớ trạng thái V hoặc E cho từng cửa sổ làm việc.</li>
-                <li><strong>Khoá chế độ:</strong> Cố định luôn là <code>E</code> (cho IDE/Game) hoặc <code>V</code> (cho app Chat) để tránh đổi nhầm.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details>
-            <summary>Làm sao đặt lại “Khởi động cùng Windows” khi autostart không hoạt động?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Thử đăng ký lại:</strong> Trong Settings, tắt “Khởi động cùng Windows”, sau đó bật lại để cập nhật đường dẫn hiện tại.</li>
-                <li><strong>Nếu vẫn lỗi:</strong> Tắt VKey, gỡ cấu hình cũ trong Registry và Task Scheduler, rồi mở VKey và bật lại autostart.</li>
-                <li><a href={autostartGuideUrl} target="_blank" rel="noreferrer">Xem hướng dẫn đặt lại autostart bằng Command Line</a>.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details>
-            <summary>Tôi có thể dùng VKey cho công việc và doanh nghiệp không?</summary>
-            <div class="faq-body">
-              <ul>
-                <li><strong>Có thể dùng miễn phí:</strong> VKey được phát hành theo giấy phép <strong>GPL-3.0</strong>.</li>
-                <li>Cá nhân và doanh nghiệp có thể sử dụng phần mềm. Khi phân phối lại hoặc sửa đổi, cần tuân thủ các điều khoản GPL-3.0.</li>
-              </ul>
-            </div>
-          </details>
+          {faq.map((entry) => (
+            <details open={entry.open}>
+              <summary>{entry.question}</summary>
+              <div class="faq-body">
+                <ul>
+                  {entry.answers.map((answer) => <li set:html={answer} />)}
+                </ul>
+              </div>
+            </details>
+          ))}
         </div>
 
         <aside class="guide-callout" aria-label="Hướng dẫn sử dụng đầy đủ">
@@ -451,7 +435,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
               <p>Xem cách thiết lập kiểu gõ, cấu hình theo ứng dụng, macro, phím tắt, TSF và công cụ chuyển mã.</p>
             </div>
           </div>
-          <a class="guide-link" href={guideUrl}>
+          <a class="guide-link" href={guidePath}>
             Xem hướng dẫn <ChevronRight size={17} />
           </a>
         </aside>
@@ -460,10 +444,7 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
 
     <footer class="site-footer">
       <div class="footer-left">
-        <a class="brand" href="#top" aria-label="VKey home">
-          <img class="brand-mark" src="/logo.png" alt="VKey logo" width="36" height="36" />
-          <span>VKey</span>
-        </a>
+        <Brand href="#top" label="VKey, về đầu trang" />
         <p>Bộ gõ tiếng Việt mã nguồn mở cho Windows.</p>
       </div>
       <div class="footer-right">
@@ -475,77 +456,6 @@ const changelogHtml = latestRelease?.body?.trim() ? renderReleaseMarkdown(latest
     </footer>
 
     <script>
-      import { getLatestRelease, getDownloadUrl, formatReleaseDate, renderReleaseMarkdown } from '../lib/releases.mjs';
-
-      const releaseCard = document.querySelector<HTMLElement>('[data-release-owner]');
-      const refreshRelease = async () => {
-        if (!releaseCard) return;
-        const owner = releaseCard?.dataset.releaseOwner;
-        const repo = releaseCard?.dataset.releaseRepo;
-        if (!owner || !repo) return;
-        const release = await getLatestRelease(owner, repo);
-        if (!release) return;
-        const title = releaseCard.querySelector('[data-release-title]');
-        const date = releaseCard.querySelector('[data-release-date]');
-        const link = releaseCard.querySelector<HTMLAnchorElement>('[data-release-link]');
-        const body = releaseCard.querySelector('[data-release-body]');
-        if (title) title.textContent = release.name || release.tag_name;
-        if (date) date.textContent = formatReleaseDate(release.published_at);
-        if (link) link.href = release.html_url;
-        if (body) body.innerHTML = renderReleaseMarkdown(release.body || 'Chưa có mô tả. Xem bản phát hành trên GitHub.');
-        document.querySelectorAll<HTMLAnchorElement>('[data-release-download]').forEach((anchor) => {
-          anchor.href = getDownloadUrl(release);
-        });
-      };
-      void refreshRelease();
-
-      const root = document.documentElement;
-      const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-      const themeColor = document.querySelector<HTMLMetaElement>('#theme-color');
-
-      const applyTheme = (theme: 'light' | 'dark') => {
-        root.dataset.theme = theme;
-        const label = theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
-        themeButton?.setAttribute('aria-label', label);
-        themeButton?.setAttribute('title', label);
-        themeButton?.setAttribute('aria-pressed', String(theme === 'dark'));
-        themeColor?.setAttribute('content', theme === 'dark' ? '#111626' : '#ffffff');
-      };
-
-      const currentTheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
-      applyTheme(currentTheme);
-
-      themeButton?.addEventListener('click', () => {
-        const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        applyTheme(nextTheme);
-        try {
-          localStorage.setItem('vkey-theme', nextTheme);
-        } catch {
-          // Theme still applies for this page when storage is unavailable.
-        }
-      });
-
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-      systemTheme.addEventListener('change', (event) => {
-        try {
-          if (localStorage.getItem('vkey-theme')) return;
-        } catch {
-          // Follow the system theme when storage is unavailable.
-        }
-        applyTheme(event.matches ? 'dark' : 'light');
-      });
-
-      const copyButtons = document.querySelectorAll('[data-copy-target]');
-      copyButtons.forEach((button) => {
-        button.addEventListener('click', async () => {
-          const targetId = button.getAttribute('data-copy-target');
-          const target = targetId ? document.getElementById(targetId) : null;
-          if (!target?.textContent) return;
-          await navigator.clipboard.writeText(target.textContent.trim());
-          button.setAttribute('data-copied', 'true');
-          window.setTimeout(() => button.removeAttribute('data-copied'), 1400);
-        });
-      });
+      import '../scripts/release-refresh';
     </script>
-  </body>
-</html>
+</BaseLayout>

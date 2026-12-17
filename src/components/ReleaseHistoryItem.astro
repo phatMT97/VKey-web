@@ -1,0 +1,28 @@
+---
+import { Github } from 'lucide-astro';
+
+// Rendered for each earlier release, and once empty inside a <template> that
+// scripts/release-refresh.ts clones when a newer release appears after the build.
+interface Props {
+  tag?: string;
+  title?: string;
+  date?: string;
+  url?: string;
+  bodyHtml?: string;
+}
+
+const { tag, title, date, url, bodyHtml = '' } = Astro.props;
+---
+
+<details class="release-history-item" data-release-tag={tag}>
+  <summary>
+    <span class="release-history-name" data-history-title>{title}</span>
+    <span class="release-history-date" data-history-date>{date}</span>
+  </summary>
+  <div class="release-history-body">
+    <div class="changelog-content" data-history-body set:html={bodyHtml} />
+    <a class="release-link" data-history-link href={url} target="_blank" rel="noreferrer">
+      Xem trên GitHub <Github size={16} aria-hidden="true" />
+    </a>
+  </div>
+</details>
